@@ -96,11 +96,21 @@ Full details: **[PRIVACY.md](PRIVACY.md)**. It is also shown during installation
 
 ## Support the project and get professional help
 
-DigiPrint core is free and stays free. If it saves your office time:
+DigiPrint core is free and stays free. If it saves your office time, consider supporting ongoing development:
 
-* **Sponsor:** [GitHub Sponsors](https://github.com/sponsors/Emran-Hossain26) · Buy Me a Coffee · bKash / Nagad *(add your links in `.github/FUNDING.yml`)*
-* **Remote office setup & AMC:** installation of Host/Clients, printer queues, training and yearly maintenance by [DigiSheba BD](https://digishebabd.vercel.app/).
-* **DigiPrint Pro / Enterprise** *(planned, separate product)*: central dashboard for many offices, bulk deployment, monitoring and alerts, usage reports. See [docs/OPEN_CORE.md](docs/OPEN_CORE.md).
+- **Sponsor Online (bKash / Bank Bangla QR):**
+  - Portfolio Support Page: [English](https://emranhossain-it.vercel.app/support) · [বাংলা](https://emranhossain-it.vercel.app/bn/support)
+  - Agency Support & Paid Services: [DigiSheba BD Support](https://digishebabd.vercel.app/support)
+  - GitHub Sponsors: [Emran-Hossain26](https://github.com/sponsors/Emran-Hossain26)
+- **bKash (Send Money / Bangla QR):** `01924437817`
+- **Bank (Eastern Bank PLC / Bangla QR):** `MD EMRAN HOSSAIN` (A/C `1071*****9111`) — pay with any bank or MFS app.
+
+| bKash (Send Money) | Eastern Bank PLC (Bangla QR) |
+| :---: | :---: |
+| <img src="docs/assets/bkash-qr.jpeg" alt="bKash Bangla QR - 01924437817" width="220" /> | <img src="docs/assets/ebl-bangla-qr.jpeg" alt="Eastern Bank PLC Bangla QR" width="220" /> |
+
+- **Remote office setup & AMC:** installation of Host/Clients, printer queues, training, and yearly maintenance by [DigiSheba BD](https://digishebabd.vercel.app/support).
+- **DigiPrint Pro / Enterprise (planned, separate product):** central dashboard for many offices, bulk deployment, monitoring and alerts, usage reports. See [docs/OPEN_CORE.md](docs/OPEN_CORE.md).
 
 ## Contributing
 
