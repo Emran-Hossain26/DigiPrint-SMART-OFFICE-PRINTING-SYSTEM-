@@ -44,3 +44,5 @@ Thumbs.db
 # --- local tooling ---
 .claude/
 .pytest_cache/
+
+SIGNPATH_FORM_ANSWERS.txt
