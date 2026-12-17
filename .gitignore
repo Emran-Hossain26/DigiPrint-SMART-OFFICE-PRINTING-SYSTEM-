@@ -1,0 +1,46 @@
+# --- secrets / private (NEVER commit) ---
+keys/
+*.pem
+*.pfx
+*.p12
+*.env
+console_credentials.txt
+console_secrets.env
+installer/console.json
+
+# --- creator's private service (kept in a separate private repo, see docs/OPEN_CORE.md) ---
+/console/
+/console_data/
+console.db
+data/
+
+# --- build output ---
+build/
+dist/
+installer/output/
+packaging/generated/
+*.spec.bak
+host/bin/SumatraPDF.exe
+installer/redist/
+*.log
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- OS / editor ---
+desktop.ini
+Thumbs.db
+.vs/
+.idea/
+.vscode/
+*.tmp
+
+# --- local tooling ---
+.claude/
+.pytest_cache/

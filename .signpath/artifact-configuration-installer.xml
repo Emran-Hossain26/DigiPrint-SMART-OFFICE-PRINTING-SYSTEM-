@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 2: sign the Inno Setup installers built from the already-signed application files. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="DigiPrint-Host-Setup-*.exe"><authenticode-sign/></pe-file>
+    <pe-file path="DigiPrint-Client-Setup-*.exe"><authenticode-sign/></pe-file>
+  </zip-file>
+</artifact-configuration>

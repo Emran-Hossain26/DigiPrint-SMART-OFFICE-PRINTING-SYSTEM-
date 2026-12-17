@@ -1,0 +1,23 @@
+DigiPrint - Third-party software notices
+=========================================
+
+DigiPrint is a product of DigiSheba BD. It includes or installs the following third-party components.
+
+1. SumatraPDF (host\bin\SumatraPDF.exe) - used only to send documents to the printer.
+   License: GNU GPL v3 (and parts under BSD-style licenses). Copyright (c) Krzysztof Kowalczyk and contributors.
+   It is distributed unmodified, as a separate program. License and complete source code:
+   https://www.sumatrapdfreader.org/  and  https://github.com/sumatrapdfreader/sumatrapdf
+   Version bundled: 3.6.1 (64-bit).
+
+2. Microsoft Edge WebView2 Runtime - installed from Microsoft's official installer when it is missing,
+   to display the DigiPrint windows. Licensed by Microsoft: https://developer.microsoft.com/microsoft-edge/webview2/
+
+3. Fonts installed only if not already present on the PC (existing fonts are never replaced):
+   - Kalpurush - SIL Open Font License 1.0 (see fonts\Kalpurush-LICENSE.txt)
+   - Noto Sans Bengali - SIL Open Font License 1.1, Copyright 2025 The Noto Project Authors (see fonts\NotoSansBengali-OFL.txt)
+
+4. Python libraries bundled in the program: FastAPI, Starlette, Uvicorn, Pydantic, HTTPX, NumPy, Pillow, pywin32,
+   psutil, pywebview, pystray, cryptography, python-multipart (permissive licenses: MIT / BSD / Apache-2.0 / LGPL),
+   and PyMuPDF (GNU AGPL v3, https://pymupdf.readthedocs.io/). DigiPrint itself is released under the GNU AGPL v3, so the combination is compliant; the complete source code is at https://github.com/Emran-Hossain26/DigiPrint-SMART-OFFICE-PRINTING-SYSTEM-
+
+Each component remains under its own license. Nothing in the DigiPrint agreement limits your rights under these licenses.

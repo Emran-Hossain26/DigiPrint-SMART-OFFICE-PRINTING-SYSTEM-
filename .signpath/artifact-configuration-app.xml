@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step 1: sign the application executables (zip of dist\DigiPrint-Host and dist\DigiPrint-Client). -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <directory path="DigiPrint-Host">
+      <pe-file path="DigiPrint-Host.exe"><authenticode-sign/></pe-file>
+    </directory>
+    <directory path="DigiPrint-Client">
+      <pe-file path="DigiPrint-Client.exe"><authenticode-sign/></pe-file>
+    </directory>
+  </zip-file>
+</artifact-configuration>

@@ -1,0 +1,7 @@
+# Shows the "Sponsor" button on the repository.
+github: [Emran-Hossain26]
+custom:
+  - "https://www.digishebabd.com"
+  - "https://emranhossain-it.vercel.app"
+# Later: replace the custom links with your direct support / donate pages, and uncomment:
+# buy_me_a_coffee: your-username

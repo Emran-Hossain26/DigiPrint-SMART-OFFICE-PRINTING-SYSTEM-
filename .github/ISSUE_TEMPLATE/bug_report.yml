@@ -1,0 +1,22 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: dropdown
+    id: part
+    attributes: {label: Component, options: [Host, Client, Installer, Other]}
+  - type: input
+    id: version
+    attributes: {label: DigiPrint version, placeholder: "1.0.0"}
+  - type: input
+    id: os
+    attributes: {label: Windows version, placeholder: "Windows 11 23H2"}
+  - type: input
+    id: printer
+    attributes: {label: Printer model and connection, placeholder: "Epson L3210 (USB)"}
+  - type: textarea
+    id: what
+    attributes: {label: What happened and what did you expect?}
+    validations: {required: true}
+  - type: markdown
+    attributes: {value: "Please do not attach private documents. The Host log (Host panel > Audit Logs) never contains file names by default."}

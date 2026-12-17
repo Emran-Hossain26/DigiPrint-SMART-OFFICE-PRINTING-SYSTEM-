@@ -1,0 +1,166 @@
+name: Build, test and release
+
+# Every push/PR: run tests and build UNSIGNED installers (artifacts for download).
+# Tag v*.*.*: the same build is submitted to SignPath Foundation for free code signing, then published as a GitHub Release.
+#
+# One-time setup (repository Settings > Secrets and variables > Actions):
+#   secret   SIGNPATH_API_TOKEN
+#   variable SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG
+#   variable DIGIPRINT_CONSOLE_URL and DIGIPRINT_CONSOLE_KEY (optional; address of your update/feedback service. The key is a public
+#            app identifier, not a secret: anyone can read it from the open-source build. Leave empty for a fully offline build)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install -r requirements-lock.txt
+      - run: python -m pytest tests -q
+
+  build-app:
+    needs: test
+    runs-on: windows-latest
+    outputs:
+      unsigned-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install -r requirements-lock.txt
+      - name: Fetch pinned third-party binaries (SumatraPDF, WebView2 bootstrapper)
+        run: ./scripts/fetch_deps.ps1
+      - name: Build Host and Client (one-dir, no UPX, version info)
+        run: |
+          ./scripts/build_host.ps1
+          ./scripts/build_client.ps1
+      - id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-unsigned
+          path: |
+            dist/DigiPrint-Host
+            dist/DigiPrint-Client
+          retention-days: 14
+
+  sign-app:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ needs.build-app.outputs.unsigned-artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-signed
+          path: signed-app
+          retention-days: 14
+
+  package:
+    needs: [build-app, sign-app]
+    if: ${{ !cancelled() && needs.build-app.result == 'success' && (needs.sign-app.result == 'success' || needs.sign-app.result == 'skipped') }}
+    runs-on: windows-latest
+    outputs:
+      installers-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-unsigned
+          path: dist
+      - name: Use the signed application files when available
+        if: needs.sign-app.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: app-signed
+          path: dist
+      - name: Fetch pinned third-party binaries
+        run: ./scripts/fetch_deps.ps1
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Optional console address for update / feedback service
+        if: vars.DIGIPRINT_CONSOLE_URL != ''
+        run: |
+          '{"url":"${{ vars.DIGIPRINT_CONSOLE_URL }}","key":"${{ vars.DIGIPRINT_CONSOLE_KEY }}"}' | Set-Content installer/console.json -Encoding UTF8
+      - name: Build installers
+        run: ./installer/build_installer.ps1 -Iscc "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+      - name: Checksums
+        run: |
+          Set-Location installer/output
+          Get-ChildItem *.exe | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content SHA256SUMS.txt
+      - id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: installers
+          path: installer/output/*.exe
+          retention-days: 14
+
+  sign-installers:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ needs.package.outputs.installers-artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed-installers
+      - name: Checksums of the signed files
+        run: |
+          Set-Location signed-installers
+          Get-ChildItem *.exe | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-signed
+          path: signed-installers
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: sign-installers
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installers-signed
+          path: release
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DigiPrint - Client Setup</title>
+  <script>(function(){var t;try{t=localStorage.getItem('digiprint-theme');}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='rgb%2823%2C138%2C71%29'/%3E%3Cg%20transform='translate%284%204%29%20scale%281%29'%20fill='none'%20stroke='white'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='1.5'%20y='4'%20width='10'%20height='7.5'%20rx='1.2'%3E%3C/rect%3E%3Cpath%20d='M6.5%2011.5V14M4%2014h5'%3E%3C/path%3E%3Cpath%20d='M14.5%2011.5V8h5v3.5'%3E%3C/path%3E%3Crect%20x='12.5'%20y='11.5'%20width='9'%20height='5.5'%20rx='1.2'%3E%3C/rect%3E%3Crect%20x='14.5'%20y='15.2'%20width='5'%20height='3.8'%20rx='.6'%3E%3C/rect%3E%3Cpath%20d='M11.4%2014h1.1'%3E%3C/path%3E%3Crect%20x='9.3'%20y='12.9'%20width='2.2'%20height='2.2'%20rx='.45'%20fill='white'%20stroke='none'%3E%3C/rect%3E%3C/g%3E%3C/svg%3E" />
+  <style>
+    :root{--bg:#0d1012;--card:rgba(30,34,38,.72);--field:rgba(255,255,255,.055);--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.18);
+      --text:#eef2f7;--muted:#9aa5a0;--primary:#1faa59;--primary2:#178a47;--ok:#34d399;--warn:#f5b13d;--bad:#f87171;
+      --font:"Segoe UI Variable","Segoe UI","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif}
+    [data-theme="light"]{--bg:#eef2ef;--card:rgba(255,255,255,.88);--field:#fff;--line:rgba(28,35,33,.12);--line2:rgba(28,35,33,.26);
+      --text:#1b2420;--muted:#5d6a64;--ok:#0f8a4b;--warn:#a86400;--bad:#c0392b}
+    *{box-sizing:border-box}html,body{height:100%;margin:0}
+    body{font:15px/1.45 var(--font);color:var(--text);background:var(--bg);overflow:auto;position:relative}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background:radial-gradient(520px 420px at 4% 92%,rgba(31,170,89,.22),transparent 70%),radial-gradient(560px 460px at 98% 6%,rgba(40,90,200,.20),transparent 70%)}
+    [data-theme="light"] body::before{background:radial-gradient(520px 420px at 4% 92%,rgba(31,170,89,.14),transparent 70%),radial-gradient(560px 460px at 98% 6%,rgba(60,120,220,.10),transparent 70%)}
+    .shell{display:grid;grid-template-columns:290px 1fr;min-height:100%;max-width:1060px;margin:0 auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+      background:var(--card);backdrop-filter:blur(14px);box-shadow:0 30px 70px rgba(0,0,0,.35)}
+    @media(min-width:1000px){body{padding:28px}.shell{min-height:calc(100% - 0px)}}
+    aside{border-right:1px solid var(--line);padding:22px 20px;display:flex;flex-direction:column;gap:18px;background:rgba(0,0,0,.10)}
+    .brand{display:flex;gap:12px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line)}
+    .brand-mark{width:48px;height:48px;border-radius:13px;background:linear-gradient(145deg,#22b862,#148241);display:grid;place-items:center;color:#fff;box-shadow:0 8px 22px rgba(31,170,89,.35)}
+    .brand-mark svg{width:28px;height:28px}
+    .brand b{font-size:21px;display:block;letter-spacing:.2px}.brand small{color:var(--muted);font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+    .sec{font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+    .diag{display:flex;flex-direction:column;gap:10px}
+    .step{border:1px solid var(--line);background:var(--field);border-radius:12px;padding:12px 14px}
+    .step .t{font-weight:600;font-size:14px}.step .d{font-size:12px;color:var(--muted);margin-top:4px;word-break:break-word}
+    .pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+    .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+    .pending{color:var(--warn);border-color:rgba(245,177,61,.4);background:rgba(245,177,61,.10)}
+    .ok{color:var(--ok);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.10)}
+    .fail{color:var(--bad);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.10)}
+    .foot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;font-size:11px;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;line-height:1.7}
+    .foot a{color:inherit;text-decoration:none;font-weight:700}.foot a:hover{color:var(--primary)}
+    main{padding:26px 34px 30px;display:flex;flex-direction:column}
+    .top{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:6px}
+    .top h1{margin:0;font-size:30px;letter-spacing:.2px;flex:1}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;border:1px solid var(--line2);background:var(--field);font-size:13px;font-weight:600;letter-spacing:.03em}
+    .badge i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+    .badge.live{color:var(--ok)}.badge.live i{background:var(--ok)}.badge.offline{color:var(--bad)}.badge.offline i{background:var(--bad)}
+    .seg{display:inline-flex;border:1px solid var(--line2);border-radius:11px;padding:3px;background:var(--field)}
+    .seg button{border:0;background:none;color:var(--muted);width:34px;height:30px;border-radius:8px;cursor:pointer;display:grid;place-items:center}
+    [data-theme="dark"] .seg .m,[data-theme="light"] .seg .s{background:rgba(31,170,89,.22);color:var(--text)}
+    label{display:block;margin:16px 0 7px;font-weight:600;font-size:14px}
+    .input{width:100%;height:46px;border-radius:11px;border:1px solid var(--line2);background:var(--field);color:var(--text);padding:0 14px;font:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+    .input::placeholder{color:var(--muted);opacity:.75}
+    .input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(31,170,89,.22)}
+    .row{display:grid;grid-template-columns:1fr 150px;gap:16px}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+    .btn{height:48px;border-radius:11px;border:1px solid var(--line2);background:var(--field);color:var(--text);font:600 15px var(--font);cursor:pointer;transition:transform .08s,background .15s,box-shadow .15s}
+    .btn:hover:not(:disabled){background:rgba(127,140,134,.18)}.btn:active:not(:disabled){transform:translateY(1px)}
+    .btn.primary{border:0;color:#fff;background:linear-gradient(180deg,#25b862,#178a47);box-shadow:0 8px 24px rgba(31,170,89,.35)}
+    .btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#2bc76b,#1a9a4f)}
+    .btn:disabled{opacity:.55;cursor:wait}
+    .banner{margin-top:18px;padding:12px 14px;border-radius:11px;font-size:14px;border:1px solid}
+    .banner.ok{color:var(--ok);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.09)}
+    .banner.err{color:var(--bad);border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.09)}
+    .banner.warn{color:var(--warn);border-color:rgba(245,177,61,.35);background:rgba(245,177,61,.09);margin:0 0 6px}
+    label.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--muted);margin-top:20px}
+    label.chk input{margin-top:3px;accent-color:var(--primary)}
+    .hidden{display:none!important}
+    @media(max-width:820px){.shell{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand"><div class="brand-mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="4" width="10" height="7.5" rx="1.2"></rect><path d="M6.5 11.5V14M4 14h5"></path><path d="M14.5 11.5V8h5v3.5"></path><rect x="12.5" y="11.5" width="9" height="5.5" rx="1.2"></rect><rect x="14.5" y="15.2" width="5" height="3.8" rx=".6"></rect><path d="M11.4 14h1.1"></path><rect x="9.3" y="12.9" width="2.2" height="2.2" rx=".45" fill="currentColor" stroke="none"></rect></svg></div><div><b>DigiPrint</b><small id="setupSub">Smart Office System</small></div></div>
+    <div class="sec">Connection diagnostics</div>
+    <div class="diag">
+      <div class="step"><div class="t">1. Host PC Reachable on LAN</div><span id="stepReach" class="pill pending">Pending</span><div class="d hidden" id="dReach"></div></div>
+      <div class="step"><div class="t">2. Credentials Authentication</div><span id="stepAuth" class="pill pending">Pending</span><div class="d hidden" id="dAuth"></div></div>
+      <div class="step"><div class="t">3. Printer Queue Status</div><span id="stepPrinter" class="pill pending">Pending</span><div class="d hidden" id="dPrinter"></div></div>
+    </div>
+    <div class="foot">A product of <a href="https://digishebabd.vercel.app/" target="_blank" rel="noopener noreferrer">DigiSheba BD</a><br>Built by <a href="https://emranhossain-it.vercel.app/" target="_blank" rel="noopener noreferrer">Md Emran Hossain</a><br><a href="https://github.com/Emran-Hossain26/DigiPrint-SMART-OFFICE-PRINTING-SYSTEM-" target="_blank" rel="noopener noreferrer">Open source (AGPL-3.0)</a></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <h1>Client Setup</h1>
+      <span id="liveBadge" class="badge"><i></i><span id="liveBadgeText">NOT TESTED</span></span>
+      <span class="seg" id="themeToggle" title="Switch light / dark theme"><button class="m" type="button" data-t="dark" aria-label="Dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="s" type="button" data-t="light" aria-label="Light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></span>
+    </div>
+
+    <div id="adminWarnBanner" class="banner warn hidden">Run setup as Administrator to install shortcuts and protect the saved password.</div>
+
+    <div class="row">
+      <div><label for="hostInput">Host PC IP or Hostname</label><input id="hostInput" class="input" type="text" placeholder="e.g. 192.168.100.3 or HR1" autocomplete="off"></div>
+      <div><label for="portInput">Port</label><input id="portInput" class="input" type="number" value="5050" min="1024" max="65535"></div>
+    </div>
+    <label for="userInput">Host Username</label><input id="userInput" class="input" type="text" placeholder="e.g. hrprint" autocomplete="off">
+    <label for="passInput">Host Password</label><input id="passInput" class="input" type="password" placeholder="Password" autocomplete="off">
+    <label for="nameInput">Operator Display Name (Optional)</label><input id="nameInput" class="input" type="text" placeholder="e.g. Rina" autocomplete="off">
+
+    <label class="chk"><input type="checkbox" id="telChk" checked> Share basic usage information with DigiSheba BD (recommended). Never your documents or file names.</label>
+
+    <div class="actions">
+      <button id="testBtn" class="btn" type="button">Test Connection</button>
+      <button id="saveBtn" class="btn primary" type="button">Save &amp; Install Shortcuts</button>
+    </div>
+    <div id="resultBanner" class="banner hidden"></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const isDemo = params.get("demo") === "1";
+  const el = (id) => document.getElementById(id);
+  const detailId = { stepReach: "dReach", stepAuth: "dAuth", stepPrinter: "dPrinter" };
+
+  function setStep(nodeId, ok, text) {
+    const n = el(nodeId);
+    n.textContent = ok ? "Passed" : "Failed";
+    n.className = "pill " + (ok ? "ok" : "fail");
+    const d = el(detailId[nodeId]);
+    d.textContent = text || "";
+    d.classList.toggle("hidden", !text);
+  }
+  function resetSteps() {
+    Object.keys(detailId).forEach((k) => { el(k).textContent = "Pending"; el(k).className = "pill pending"; el(detailId[k]).classList.add("hidden"); });
+  }
+  function setBadge(live, text) {
+    el("liveBadge").className = "badge " + (live ? "live" : "offline");
+    el("liveBadgeText").textContent = text;
+  }
+  function showBanner(ok, text) {
+    const b = el("resultBanner");
+    b.className = "banner " + (ok ? "ok" : "err");
+    b.textContent = text;
+  }
+  function getPayload() {
+    return {
+      host: el("hostInput").value.trim(),
+      port: parseInt(el("portInput").value || "5050", 10),
+      username: el("userInput").value.trim(),
+      password: el("passInput").value,
+      client_name: el("nameInput").value.trim(),
+    };
+  }
+  document.getElementById("themeToggle").addEventListener("click", function (e) {
+    const b = e.target.closest("button"); if (!b) return;
+    document.documentElement.setAttribute("data-theme", b.dataset.t);
+    try { localStorage.setItem("digiprint-theme", b.dataset.t); } catch (_) {}
+  });
+
+  async function loadDefaults() {
+    if (isDemo) {
+      el("setupSub").textContent = "Smart Office System - Demo";
+      el("hostInput").value = "192.168.100.3"; el("userInput").value = "hrprint"; el("nameInput").value = "Rina";
+      return;
+    }
+    try {
+      const resp = await fetch("/api/setup/defaults");
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (data.host) el("hostInput").value = data.host;
+      if (data.port) el("portInput").value = data.port;
+      if (data.username) el("userInput").value = data.username;
+      if (data.client_name) el("nameInput").value = data.client_name;
+      el("adminWarnBanner").classList.toggle("hidden", Boolean(data.is_admin));
+    } catch (_) {}
+  }
+
+  el("testBtn").addEventListener("click", async () => {
+    el("testBtn").disabled = true;
+    el("resultBanner").classList.add("hidden");
+    resetSteps();
+    if (isDemo) {
+      setTimeout(() => {
+        setStep("stepReach", true, "Connected to 192.168.100.3:5050");
+        setStep("stepAuth", true, "Authenticated as 'hrprint'");
+        setStep("stepPrinter", true, "Printer Ready");
+        setBadge(true, "CONNECTED");
+        showBanner(true, "All checks passed. Click 'Save & Install Shortcuts' to finish setup.");
+        el("resultBanner").classList.remove("hidden");
+        el("testBtn").disabled = false;
+      }, 300);
+      return;
+    }
+    try {
+      const resp = await fetch("/api/setup/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(getPayload()) });
+      const data = await resp.json();
+      const st = data.steps || {};
+      if (st.reachable) setStep("stepReach", st.reachable.ok, st.reachable.detail);
+      if (st.auth) setStep("stepAuth", st.auth.ok, st.auth.detail);
+      if (st.printer) setStep("stepPrinter", st.printer.ok, st.printer.detail);
+      setBadge(Boolean(data.live), data.live ? "CONNECTED" : "OFFLINE");
+      showBanner(Boolean(data.live), data.live ? "Connection verified. Click 'Save & Install Shortcuts' to finish setup." : (data.error_message || "Connection test failed."));
+    } catch (err) {
+      setBadge(false, "OFFLINE");
+      showBanner(false, err.message || "Setup test error.");
+    } finally {
+      el("resultBanner").classList.remove("hidden");
+      el("testBtn").disabled = false;
+    }
+  });
+
+  el("saveBtn").addEventListener("click", async () => {
+    el("saveBtn").disabled = true;
+    try {
+      if (isDemo) { showBanner(true, "Demo: configuration saved and shortcuts created."); return; }
+      const resp = await fetch("/api/setup/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(getPayload()) });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || "Failed to save setup.");
+      showBanner(true, "Configuration saved securely. Shortcuts installed: " + (data.shortcuts || []).join(", "));
+    } catch (err) {
+      showBanner(false, err.message || "Save failed.");
+    } finally {
+      el("resultBanner").classList.remove("hidden");
+      el("saveBtn").disabled = false;
+    }
+  });
+  fetch("/api/setup/telemetry").then(r => r.json()).then(d => { el("telChk").checked = !!d.enabled; }).catch(() => {});
+  el("telChk").addEventListener("change", (e) => {
+    fetch("/api/setup/telemetry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: e.target.checked }) }).catch(() => {});
+  });
+  loadDefaults();
+})();
+</script>
+</body>
+</html>

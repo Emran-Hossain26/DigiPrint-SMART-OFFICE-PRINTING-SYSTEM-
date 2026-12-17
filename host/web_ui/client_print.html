@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>(function(){var t;try{t=localStorage.getItem('digiprint-theme');}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='rgb%2823%2C138%2C71%29'/%3E%3Cg%20transform='translate%284%204%29%20scale%281%29'%20fill='none'%20stroke='white'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='1.5'%20y='4'%20width='10'%20height='7.5'%20rx='1.2'%3E%3C/rect%3E%3Cpath%20d='M6.5%2011.5V14M4%2014h5'%3E%3C/path%3E%3Cpath%20d='M14.5%2011.5V8h5v3.5'%3E%3C/path%3E%3Crect%20x='12.5'%20y='11.5'%20width='9'%20height='5.5'%20rx='1.2'%3E%3C/rect%3E%3Crect%20x='14.5'%20y='15.2'%20width='5'%20height='3.8'%20rx='.6'%3E%3C/rect%3E%3Cpath%20d='M11.4%2014h1.1'%3E%3C/path%3E%3Crect%20x='9.3'%20y='12.9'%20width='2.2'%20height='2.2'%20rx='.45'%20fill='white'%20stroke='none'%3E%3C/rect%3E%3C/g%3E%3C/svg%3E" />
+  <title>DigiPrint — Smart Office Printing System</title>
+  <style>
+    :root {
+      --bg: #121416;
+      --surface: rgba(30, 34, 38, 0.78);
+      --surface-2: rgba(22, 25, 28, 0.72);
+      --surface-3: rgba(40, 45, 50, 0.65);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef2f7;
+      --muted: #9aa39e;
+      --primary: #1faa59;
+      --primary-hover: #178a47;
+      --primary-soft: rgba(31, 170, 89, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 20px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --radius: 14px;
+      --font: "Segoe UI Variable", "Segoe UI", "Noto Sans Bengali", "Nirmala UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 0%, rgba(31, 170, 89, 0.12), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 88% 10%, rgba(16, 185, 129, 0.07), transparent 55%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 22px 16px;
+      flex: 1;
+    }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 20px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(145deg, #178a47, #136f39);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: grid; place-items: center;
+      box-shadow: 0 4px 18px rgba(31, 170, 89, 0.35);
+      color: #fff;
+    }
+    .brand h1 {
+      margin: 0; font-size: 16.5px; font-weight: 700; letter-spacing: -0.015em;
+    }
+    .brand .tagline {
+      margin: 1px 0 0; font-size: 10.5px; font-weight: 600;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .pill.ready { color: var(--green); background: var(--green-soft); border-color: rgba(16, 185, 129, 0.28); }
+    .pill.warn { color: var(--amber); background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.28); }
+    .pill.err { color: var(--red); background: var(--red-soft); border-color: rgba(239, 68, 68, 0.28); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+    .btn {
+      appearance: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-3);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: rgba(52, 58, 64, 0.8);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(31, 170, 89, 0.30);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 22px rgba(31, 170, 89, 0.42);
+    }
+
+    .card { padding: 20px; }
+    .login-wrap { max-width: 410px; margin: 44px auto; }
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block; font-size: 11.5px; font-weight: 600; color: var(--muted);
+      margin-bottom: 5px; letter-spacing: 0.02em;
+    }
+    .input, select {
+      width: 100%; padding: 9px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 13px; outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    select option { background: #1e2226; color: #eef2f7; }
+
+    .drop-zone {
+      border: 1.5px dashed rgba(255, 255, 255, 0.18);
+      border-radius: 13px;
+      background: radial-gradient(circle at 50% 40%, rgba(31, 170, 89, 0.06), transparent 68%), var(--surface-2);
+      padding: 54px 24px;
+      text-align: center;
+      transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+      cursor: pointer;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--primary);
+      background: radial-gradient(circle at 50% 40%, rgba(31, 170, 89, 0.13), transparent 72%), var(--surface-2);
+      box-shadow: inset 0 0 24px rgba(31, 170, 89, 0.10);
+    }
+    .drop-icon-box {
+      width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 14px;
+      background: var(--primary-soft); border: 1px solid rgba(31, 170, 89, 0.25);
+      color: var(--primary); display: grid; place-items: center;
+    }
+    .drop-zone h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+    .drop-zone p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+
+    .helper-tip {
+      margin-top: 16px; padding: 11px 14px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .workspace { grid-template-columns: 1fr; } }
+
+    .preview-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .preview-stage {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      min-height: 440px;
+      max-height: 550px;
+      overflow: auto;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .preview-stage img {
+      max-width: 100%; max-height: 510px; border-radius: 4px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+      background: #fff;
+      transition: filter 0.2s ease;
+    }
+    .preview-stage img.bw-preview { filter: grayscale(100%); }
+    .preview-stage img.zoom-actual { max-width: none; max-height: none; }
+
+    .thumb-strip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px; margin-top: 6px; }
+    .thumb-item {
+      flex: 0 0 auto; min-width: 56px; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      text-align: center; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .thumb-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--text);
+    }
+    .color-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: conic-gradient(#ef4444, #f59e0b, #10b981, #1faa59, #ef4444);
+      margin-left: 4px; vertical-align: middle;
+    }
+
+    .banner {
+      padding: 10px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      margin-bottom: 12px; border: 1px solid transparent;
+    }
+    .banner.info { background: var(--primary-soft); color: #86efac; border-color: rgba(31, 170, 89, 0.25); }
+    .banner.tip { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.26); }
+    .banner.success { background: var(--green-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.28); }
+    .banner.error { background: var(--red-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.28); }
+
+    .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 14px; }
+    .preset-btn {
+      padding: 7px 6px; font-size: 11.5px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-weight: 600; cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--primary); color: #86efac; }
+
+    .seg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg-btn {
+      padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); font-family: inherit;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.14s ease;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      box-shadow: 0 3px 14px rgba(31, 170, 89, 0.32);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .check-row { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; margin-top: 24px; }
+    .print-cta { width: 100%; padding: 11px; font-size: 14px; margin-top: 6px; }
+    .progress-steps {
+      margin-top: 12px; padding: 10px 12px; border-radius: 9px;
+      background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; color: var(--muted);
+    }
+
+    .footer {
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 22px 20px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+    .footer a { color: #cbd5e1; text-decoration: none; font-weight: 600; }
+    .footer a:hover { color: var(--primary); text-decoration: underline; }
+    .hidden { display: none !important; }
+    /* ---- Theme toggle + Light theme (DigiPrint brand: green + charcoal) ---- */
+    .theme-toggle { padding: 7px 9px; display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+    .theme-toggle .i-moon { display: none; }
+    [data-theme="light"] .theme-toggle .i-sun { display: none; }
+    [data-theme="light"] .theme-toggle .i-moon { display: block; }
+    html[data-theme="dark"] { color-scheme: dark; }
+    html[data-theme="light"] { color-scheme: light; }
+    [data-theme="light"] {
+      --bg: #eef1ef;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-2: rgba(246, 248, 247, 0.97);
+      --surface-3: rgba(236, 240, 238, 0.98);
+      --border: rgba(28, 35, 33, 0.13);
+      --border-strong: rgba(28, 35, 33, 0.26);
+      --text: #1d2522;
+      --muted: #5b6762;
+      --primary: #178a47;
+      --primary-hover: #126f39;
+      --primary-soft: rgba(23, 138, 71, 0.11);
+      --green: #12804a;
+      --green-soft: rgba(18, 128, 74, 0.11);
+      --amber: #9a5a05;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #c62828;
+      --red-soft: rgba(198, 40, 40, 0.10);
+      --shadow: 0 8px 28px rgba(28, 35, 33, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    [data-theme="light"] body {
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 0%, rgba(31, 170, 89, 0.10), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 88% 10%, rgba(31, 170, 89, 0.05), transparent 55%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    [data-theme="light"] .btn:hover:not(:disabled) { background: #e2e8e4; }
+    [data-theme="light"] .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    [data-theme="light"] select option { background: #ffffff; color: #1d2522; }
+    [data-theme="light"] .footer a { color: #2f3a36; }
+    [data-theme="light"] .drop-zone { border-color: rgba(28, 35, 33, 0.28); }
+    [data-theme="light"] .banner.info, [data-theme="light"] .banner.ok, [data-theme="light"] .banner.success { color: #0f6b3a; }
+    [data-theme="light"] .banner.tip, [data-theme="light"] .banner.warn { color: #8a4b00; }
+    [data-theme="light"] .banner.error, [data-theme="light"] .banner.err { color: #a61b1b; }
+    [data-theme="light"] .preset-btn:hover { color: var(--primary); }
+    [data-theme="light"] .log-box { color: #2a3430; }
+    [data-theme="light"] .preview-stage img { box-shadow: 0 8px 22px rgba(28, 35, 33, 0.22); outline: 1px solid var(--border); }
+    [data-theme="light"] .tab-btn:not(.active):hover { background: #f1f4f2; }
+  </style>
+<style id="dp-skin">
+/* DigiPrint Pro skin: shared polish for Host panel and print workspace */
+body{font-size:15px;letter-spacing:.005em}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(560px 440px at 3% 96%,rgba(31,170,89,.20),transparent 70%),radial-gradient(600px 480px at 99% 4%,rgba(50,100,210,.16),transparent 70%)}
+[data-theme="light"] body::after{background:radial-gradient(560px 440px at 3% 96%,rgba(31,170,89,.12),transparent 70%),radial-gradient(600px 480px at 99% 4%,rgba(60,120,220,.09),transparent 70%)}
+.topbar{border-radius:16px!important;padding:14px 20px!important;border:1px solid var(--border-strong)!important}
+.topbar h1{font-size:22px!important;letter-spacing:.2px}
+.brand-mark{width:46px!important;height:46px!important;border-radius:13px!important;background:linear-gradient(145deg,#22b862,#148241)!important;box-shadow:0 8px 22px rgba(31,170,89,.32)}
+.card{border-radius:16px!important;border:1px solid var(--border-strong)!important;box-shadow:0 18px 44px rgba(0,0,0,.20)!important}
+.card h2{font-size:17px!important;letter-spacing:.2px;padding-bottom:12px;margin-bottom:6px!important;border-bottom:1px solid var(--border)}
+.tab-btn{border-radius:11px!important;padding:9px 18px!important;font-weight:600!important}
+.tab-btn.active{background:linear-gradient(180deg,#25b862,#178a47)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 8px 20px rgba(31,170,89,.30)}
+label{font-weight:600!important;font-size:13.5px!important}
+input[type=text],input[type=password],input[type=number],input[type=email],select,textarea,.input{min-height:44px;border-radius:11px!important;border:1px solid var(--border-strong)!important;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus,.input:focus{border-color:var(--primary)!important;box-shadow:0 0 0 3px rgba(31,170,89,.22)!important;outline:none!important}
+.btn{border-radius:11px!important;min-height:40px;font-weight:600!important;transition:transform .08s,box-shadow .15s,background .15s}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn-primary,.btn.primary{background:linear-gradient(180deg,#25b862,#178a47)!important;border:0!important;color:#fff!important;box-shadow:0 8px 24px rgba(31,170,89,.32)}
+.btn-primary:hover:not(:disabled){background:linear-gradient(180deg,#2bc76b,#1a9a4f)!important}
+.banner{border-radius:12px!important}
+table th{font-size:11px!important;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar glass">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="4" width="10" height="7.5" rx="1.2"></rect><path d="M6.5 11.5V14M4 14h5"></path><path d="M14.5 11.5V8h5v3.5"></path><rect x="12.5" y="11.5" width="9" height="5.5" rx="1.2"></rect><rect x="14.5" y="15.2" width="5" height="3.8" rx=".6"></rect><path d="M11.4 14h1.1"></path><rect x="9.3" y="12.9" width="2.2" height="2.2" rx=".45" fill="currentColor" stroke="none"></rect></svg>
+        </div>
+        <div>
+          <h1>DigiPrint</h1>
+          <p class="tagline" id="subtitleLine">SMART OFFICE PRINTING SYSTEM</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="themeToggle" class="btn theme-toggle" type="button" aria-label="Switch light or dark theme" title="Switch light / dark theme"><svg class="i-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><svg class="i-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+        <span id="dryRunBadge" class="pill warn hidden">DRY-RUN ACTIVE</span>
+        <span id="printerPill" class="pill ready"><span class="dot"></span><span id="printerText">Checking printer...</span></span>
+        <button id="logoutBtn" class="btn hidden" type="button">Sign Out</button>
+      </div>
+    </header>
+
+    <section id="loginView" class="card glass login-wrap hidden">
+      <h2 style="margin-top:0; font-size:17px; font-weight:600;">Workspace Print Authentication</h2>
+      <p style="font-size:12.5px; color:var(--muted); margin-top:0;">Enter your DigiPrint host credentials to submit documents.</p>
+      <div id="loginError" class="banner error hidden"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" class="input" type="text" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" class="input" type="password" required autocomplete="current-password" />
+        </div>
+        <div class="field">
+          <label for="loginClientName">Operator Name (Optional)</label>
+          <input id="loginClientName" class="input" type="text" placeholder="e.g. Rina" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Sign In</button>
+      </form>
+    </section>
+
+    <section id="uploadView" class="card glass hidden">
+      <div id="dropZone" class="drop-zone">
+        <div class="drop-icon-box" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <h2>Drop a document here to print</h2>
+        <p>Supports PDF, Word (.doc/.docx), Excel (.xls/.xlsx), PowerPoint, Images (JPG/PNG/TIFF), HTML, and TXT</p>
+        <button id="browseBtn" class="btn btn-primary" type="button">Select Document</button>
+        <input id="fileInput" type="file" class="hidden" accept=".pdf,.doc,.docx,.rtf,.xls,.xlsx,.csv,.ppt,.pptx,.jpg,.jpeg,.png,.bmp,.webp,.gif,.tif,.tiff,.html,.htm,.mhtml,.svg,.txt" />
+      </div>
+
+      <div id="uploadStatus" class="progress-steps hidden">
+        <span id="uploadStatusText">Analyzing document pages and color profile...</span>
+      </div>
+      <div id="uploadError" class="banner error hidden" style="margin-top:12px;"></div>
+
+      <div class="helper-tip">
+        <span>Printing a logged-in web portal (ERP / Email)? Press <strong>Ctrl+P → Save as PDF</strong> or paste a screenshot with <strong>Ctrl+V</strong>.</span>
+        <span style="font-weight:600;">Zero-Retention: temporary files purged after spooling</span>
+      </div>
+    </section>
+
+    <section id="printView" class="workspace hidden">
+      <div class="card glass">
+        <div class="preview-header">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="prevPageBtn" class="btn" type="button" aria-label="Previous Page">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <span id="pageIndicator" style="font-size:13px; font-weight:600;">Page 1 / 1</span>
+            <button id="nextPageBtn" class="btn" type="button" aria-label="Next Page">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="zoomToggleBtn" class="btn" type="button">Zoom: Fit</button>
+            <button id="changeFileBtn" class="btn" type="button">New File</button>
+          </div>
+        </div>
+
+        <div class="preview-stage">
+          <img id="previewImg" alt="Document Page Preview" />
+        </div>
+
+        <div id="thumbStrip" class="thumb-strip"></div>
+      </div>
+
+      <div class="card glass">
+        <div id="analysisBanner" class="banner info">Analyzing document...</div>
+        <div id="inkTipBanner" class="banner tip hidden"></div>
+        <div id="fontNoticeBanner" class="banner info hidden"></div>
+
+        <div class="presets">
+          <button class="preset-btn" type="button" data-preset="a4-auto">A4 Auto (1x)</button>
+          <button class="preset-btn" type="button" data-preset="a4-bw">A4 B&amp;W (1x)</button>
+          <button class="preset-btn" type="button" data-preset="legal-bw">Legal B&amp;W (Fit)</button>
+        </div>
+
+        <div class="field">
+          <label>Color Mode</label>
+          <div class="seg-group" id="colorModeGroup">
+            <button type="button" class="seg-btn active" data-color="auto" id="colorAutoBtn">Auto → B&amp;W</button>
+            <button type="button" class="seg-btn" data-color="color">Color</button>
+            <button type="button" class="seg-btn" data-color="bw">B&amp;W</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="paperSize">Paper Size</label>
+            <select id="paperSize">
+              <option value="A4">A4</option>
+              <option value="Legal">Legal</option>
+              <option value="Letter">Letter</option>
+              <option value="4x6">4×6 Photo</option>
+              <option value="Match Original">Match Original</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="orientation">Orientation</label>
+            <select id="orientation">
+              <option value="auto">Auto</option>
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="copies">Copies (1–99)</label>
+            <input id="copies" class="input" type="number" min="1" max="99" value="1" />
+          </div>
+          <div class="check-row">
+            <input id="collate" type="checkbox" checked />
+            <label for="collate" style="margin:0; cursor:pointer;">Collate pages</label>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="pageRangeMode">Pages</label>
+            <select id="pageRangeMode">
+              <option value="all">All Pages</option>
+              <option value="custom">Custom Range</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="oddEven">Filter</label>
+            <select id="oddEven">
+              <option value="all">All</option>
+              <option value="odd">Odd Only</option>
+              <option value="even">Even Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="customRangeWrap" class="field hidden">
+          <label for="customRangeInput">Custom Page Range (e.g. 1-3, 5)</label>
+          <input id="customRangeInput" class="input" type="text" placeholder="e.g. 1-3, 5" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="marginMode">Margin</label>
+            <select id="marginMode">
+              <option value="normal" selected>Normal (12.7 mm)</option>
+              <option value="narrow">Narrow (6.35 mm)</option>
+              <option value="none">None (0 mm)</option>
+              <option value="custom">Custom (mm)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="scaleMode">Scale</label>
+            <select id="scaleMode">
+              <option value="fit">Fit to Page</option>
+              <option value="actual">Actual Size (100%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="customMarginWrap" class="field hidden">
+          <label for="customMarginMm">Custom Margin (mm)</label>
+          <input id="customMarginMm" class="input" type="number" min="0" max="60" step="0.5" value="10" />
+        </div>
+
+        <button id="printBtn" class="btn btn-primary print-cta" type="button">Print Document</button>
+
+        <div id="printResultBanner" class="banner success hidden" style="margin-top:12px;"></div>
+        <div id="printProgressBox" class="progress-steps hidden"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    A PRODUCT OF <a href="https://digishebabd.vercel.app/" target="_blank" rel="noopener noreferrer">DIGISHEBA BD</a>
+    &nbsp;•&nbsp;
+    Built by <a href="https://emranhossain-it.vercel.app/" target="_blank" rel="noopener noreferrer">Md Emran Hossain</a> &nbsp;&bull;&nbsp; <a href="https://github.com/Emran-Hossain26/DigiPrint-SMART-OFFICE-PRINTING-SYSTEM-" target="_blank" rel="noopener noreferrer">Open source (AGPL-3.0) - Source code</a>
+  </footer>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const isDemo = params.get("demo") === "1";
+
+      const state = {
+        token: sessionStorage.getItem("dp_token") || "",
+        clientName: sessionStorage.getItem("dp_client_name") || "",
+        jobId: params.get("job_id") || "",
+        bootstrapCode: params.get("bootstrap") || "",
+        analysis: null,
+        currentPage: 1,
+        zoomActual: false,
+        colorMode: "auto",
+        previewBlobUrls: {},
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function authHeaders(extra = {}) {
+        const h = { ...extra };
+        if (state.token) h["Authorization"] = `Bearer ${state.token}`;
+        return h;
+      }
+
+      async function apiFetch(url, opts = {}) {
+        opts.headers = authHeaders(opts.headers || {});
+        const resp = await fetch(url, opts);
+        if (resp.status === 401) {
+          showView("login");
+          throw new Error("Authentication required.");
+        }
+        return resp;
+      }
+
+      function showView(name) {
+        el("loginView").classList.toggle("hidden", name !== "login");
+        el("uploadView").classList.toggle("hidden", name !== "upload");
+        el("printView").classList.toggle("hidden", name !== "print");
+        el("logoutBtn").classList.toggle("hidden", name === "login" || isDemo);
+      }
+
+      function updatePrinterBadge(printer) {
+        if (!printer) return;
+        const pill = el("printerPill");
+        const txt = el("printerText");
+        el("dryRunBadge").classList.toggle("hidden", !printer.dry_run);
+        pill.classList.remove("ready", "warn", "err");
+        if (printer.dry_run) pill.classList.add("warn");
+        else if (printer.is_ready) pill.classList.add("ready");
+        else pill.classList.add("err");
+        txt.textContent = printer.headline || "Printer Ready";
+      }
+
+      function parseSelectedPages() {
+        if (!state.analysis) return [];
+        const total = state.analysis.total_pages;
+        const mode = el("pageRangeMode").value;
+        const parity = el("oddEven").value;
+        let pages = [];
+
+        if (mode === "all") {
+          for (let i = 1; i <= total; i++) pages.push(i);
+        } else {
+          const expr = (el("customRangeInput").value || "").trim();
+          if (!expr) {
+            for (let i = 1; i <= total; i++) pages.push(i);
+          } else {
+            const seen = new Set();
+            for (const raw of expr.split(",")) {
+              const part = raw.trim();
+              if (!part) continue;
+              if (part.includes("-")) {
+                const [a, b] = part.split("-").map((x) => parseInt(x.trim(), 10));
+                if (!Number.isNaN(a) && !Number.isNaN(b) && a <= b) {
+                  for (let p = Math.max(1, a); p <= Math.min(total, b); p++) {
+                    if (!seen.has(p)) { seen.add(p); pages.push(p); }
+                  }
+                }
+              } else {
+                const p = parseInt(part, 10);
+                if (!Number.isNaN(p) && p >= 1 && p <= total && !seen.has(p)) {
+                  seen.add(p);
+                  pages.push(p);
+                }
+              }
+            }
+          }
+        }
+
+        if (parity === "odd") pages = pages.filter((p) => p % 2 === 1);
+        if (parity === "even") pages = pages.filter((p) => p % 2 === 0);
+        return pages;
+      }
+
+      function recalculateDynamicColor() {
+        if (!state.analysis) return;
+        const selected = parseSelectedPages();
+        const colorSet = new Set(state.analysis.color_pages || []);
+        const selectedColorPages = selected.filter((p) => colorSet.has(p));
+        const autoTarget = selectedColorPages.length > 0 ? "color" : "bw";
+
+        el("colorAutoBtn").textContent = autoTarget === "color" ? "Auto → Color" : "Auto → B&W";
+
+        const effective = state.colorMode === "auto" ? autoTarget : state.colorMode;
+        el("previewImg").classList.toggle("bw-preview", effective === "bw");
+
+        const tipEl = el("inkTipBanner");
+        if (selected.length >= 4 && selectedColorPages.length >= 1 && selectedColorPages.length <= 2 && effective === "color") {
+          const label = selectedColorPages.length === 1
+            ? `Page ${selectedColorPages[0]}`
+            : `Pages ${selectedColorPages.join(", ")}`;
+          tipEl.textContent = `Ink optimization: Only ${label} contains color — switch to B&W to conserve color ink.`;
+          tipEl.classList.remove("hidden");
+        } else {
+          tipEl.classList.add("hidden");
+        }
+      }
+
+      function renderDemoSvgDataUrl(pageNum, isColor) {
+        const accent = isColor ? "#178a47" : "#334155";
+        const badge = isColor
+          ? `<circle cx="310" cy="410" r="34" fill="#ef4444"/><rect x="40" y="70" width="320" height="14" fill="#178a47"/>`
+          : `<rect x="40" y="70" width="320" height="14" fill="#475569"/>`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="560"><rect width="400" height="560" fill="#ffffff"/><text x="40" y="48" font-family="Segoe UI" font-size="18" font-weight="bold" fill="${accent}">DigiPrint Preview — Page ${pageNum}</text>${badge}<rect x="40" y="110" width="300" height="10" fill="#cbd5e1"/><rect x="40" y="135" width="260" height="10" fill="#cbd5e1"/><rect x="40" y="160" width="280" height="10" fill="#cbd5e1"/><text x="40" y="520" font-family="Segoe UI" font-size="12" fill="#64748b">Simulated Preview (${isColor ? "Color Detected" : "Grayscale"})</text></svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      async function loadPagePreview(pageNum) {
+        if (!state.analysis) return;
+        const total = state.analysis.total_pages;
+        state.currentPage = Math.max(1, Math.min(total, pageNum));
+        el("pageIndicator").textContent = `Page ${state.currentPage} / ${total}`;
+        el("prevPageBtn").disabled = state.currentPage <= 1;
+        el("nextPageBtn").disabled = state.currentPage >= total;
+
+        document.querySelectorAll(".thumb-item").forEach((node) => {
+          node.classList.toggle("active", Number(node.dataset.page) === state.currentPage);
+        });
+
+        if (isDemo) {
+          const isColor = (state.analysis.color_pages || []).includes(state.currentPage);
+          el("previewImg").src = renderDemoSvgDataUrl(state.currentPage, isColor);
+          return;
+        }
+
+        const cached = state.previewBlobUrls[state.currentPage];
+        if (cached) {
+          el("previewImg").src = cached;
+          return;
+        }
+
+        try {
+          const resp = await apiFetch(`/api/jobs/${state.jobId}/preview/${state.currentPage}?width=800`);
+          if (!resp.ok) return;
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          state.previewBlobUrls[state.currentPage] = url;
+          el("previewImg").src = url;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function clearBlobCache() {
+        Object.values(state.previewBlobUrls).forEach((u) => URL.revokeObjectURL(u));
+        state.previewBlobUrls = {};
+      }
+
+      function openPrintWorkspace(jobId, analysis, printer) {
+        clearBlobCache();
+        state.jobId = jobId;
+        state.analysis = analysis;
+        updatePrinterBadge(printer);
+
+        el("analysisBanner").textContent = `${analysis.total_pages} Pages • ${analysis.summary}`;
+        el("printResultBanner").classList.add("hidden");
+        el("printProgressBox").classList.add("hidden");
+
+        const fontBanner = el("fontNoticeBanner");
+        const fontNotice = analysis.font_notice;
+        if (fontNotice && fontNotice.message) {
+          fontBanner.textContent = fontNotice.message;
+          fontBanner.className = `banner ${fontNotice.level === "warn" ? "tip" : "info"}`;
+        } else {
+          fontBanner.className = "banner info hidden";
+        }
+
+        const strip = el("thumbStrip");
+        strip.innerHTML = "";
+        const colorSet = new Set(analysis.color_pages || []);
+        for (let p = 1; p <= analysis.total_pages; p++) {
+          const div = document.createElement("button");
+          div.type = "button";
+          div.className = "thumb-item";
+          div.dataset.page = String(p);
+          div.innerHTML = `P${p}${colorSet.has(p) ? '<span class="color-dot" title="Color detected"></span>' : ""}`;
+          div.addEventListener("click", () => loadPagePreview(p));
+          strip.appendChild(div);
+        }
+
+        setColorMode("auto");
+        recalculateDynamicColor();
+        showView("print");
+        loadPagePreview(1);
+      }
+
+      function setColorMode(mode) {
+        state.colorMode = mode;
+        document.querySelectorAll("#colorModeGroup .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.color === mode);
+        });
+        recalculateDynamicColor();
+      }
+
+      document.querySelectorAll("#colorModeGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setColorMode(btn.dataset.color));
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = btn.dataset.preset;
+          el("copies").value = "1";
+          el("pageRangeMode").value = "all";
+          el("oddEven").value = "all";
+          el("customRangeWrap").classList.add("hidden");
+          el("scaleMode").value = "fit";
+          if (p === "a4-auto") {
+            el("paperSize").value = "A4";
+            setColorMode("auto");
+          } else if (p === "a4-bw") {
+            el("paperSize").value = "A4";
+            setColorMode("bw");
+          } else if (p === "legal-bw") {
+            el("paperSize").value = "Legal";
+            setColorMode("bw");
+          }
+          recalculateDynamicColor();
+        });
+      });
+
+      el("pageRangeMode").addEventListener("change", () => {
+        el("customRangeWrap").classList.toggle("hidden", el("pageRangeMode").value !== "custom");
+        recalculateDynamicColor();
+      });
+      el("customRangeInput").addEventListener("input", recalculateDynamicColor);
+      el("oddEven").addEventListener("change", recalculateDynamicColor);
+      el("marginMode").addEventListener("change", () => {
+        el("customMarginWrap").classList.toggle("hidden", el("marginMode").value !== "custom");
+      });
+
+      el("prevPageBtn").addEventListener("click", () => loadPagePreview(state.currentPage - 1));
+      el("nextPageBtn").addEventListener("click", () => loadPagePreview(state.currentPage + 1));
+      el("zoomToggleBtn").addEventListener("click", () => {
+        state.zoomActual = !state.zoomActual;
+        el("previewImg").classList.toggle("zoom-actual", state.zoomActual);
+        el("zoomToggleBtn").textContent = state.zoomActual ? "Zoom: 100%" : "Zoom: Fit";
+      });
+
+      el("changeFileBtn").addEventListener("click", async () => {
+        if (!isDemo && state.jobId) {
+          try { await apiFetch(`/api/jobs/${state.jobId}`, { method: "DELETE" }); } catch (_) {}
+        }
+        clearBlobCache();
+        state.jobId = "";
+        state.analysis = null;
+        showView("upload");
+      });
+
+      async function handleUploadFile(file) {
+        if (!file) return;
+        el("uploadError").classList.add("hidden");
+        el("uploadStatus").classList.remove("hidden");
+        el("uploadStatusText").textContent = "Analyzing document pages and color profile...";
+
+        try {
+          const form = new FormData();
+          form.append("file", file);
+          form.append("client_name", state.clientName || "");
+          const resp = await apiFetch("/api/upload", { method: "POST", body: form });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.detail || "Upload failed.");
+          el("uploadStatus").classList.add("hidden");
+          openPrintWorkspace(data.job_id, data.analysis, data.printer);
+        } catch (err) {
+          el("uploadStatus").classList.add("hidden");
+          el("uploadError").textContent = err.message || "Could not process file.";
+          el("uploadError").classList.remove("hidden");
+        }
+      }
+
+      const dz = el("dropZone");
+      el("browseBtn").addEventListener("click", (e) => { e.stopPropagation(); el("fileInput").click(); });
+      dz.addEventListener("click", () => el("fileInput").click());
+      el("fileInput").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleUploadFile(e.target.files[0]);
+        e.target.value = "";
+      });
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleUploadFile(e.dataTransfer.files[0]);
+      });
+
+      window.addEventListener("paste", (e) => {
+        if (el("uploadView").classList.contains("hidden")) return;
+        const items = e.clipboardData ? e.clipboardData.items : [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith("image/")) {
+            const blob = item.getAsFile();
+            if (blob) {
+              const ext = item.type.split("/")[1] || "png";
+              const pastedFile = new File([blob], `clipboard.${ext}`, { type: item.type });
+              handleUploadFile(pastedFile);
+              break;
+            }
+          }
+        }
+      });
+
+      el("printBtn").addEventListener("click", async () => {
+        el("printResultBanner").classList.add("hidden");
+        const prog = el("printProgressBox");
+        prog.classList.remove("hidden");
+        prog.textContent = "Preparing print layout and routing to printer queue...";
+        el("printBtn").disabled = true;
+
+        const payload = {
+          paper_size: el("paperSize").value,
+          color_mode: state.colorMode,
+          copies: Math.max(1, Math.min(99, parseInt(el("copies").value || "1", 10))),
+          collate: el("collate").checked,
+          page_range: el("pageRangeMode").value === "custom" ? (el("customRangeInput").value || "all") : "all",
+          odd_even: el("oddEven").value,
+          orientation: el("orientation").value,
+          margin_mode: el("marginMode").value,
+          margin_mm: parseFloat(el("customMarginMm").value || "12.7"),
+          scale_mode: el("scaleMode").value,
+          client_name: state.clientName || "",
+        };
+
+        if (isDemo) {
+          setTimeout(() => {
+            prog.classList.add("hidden");
+            const res = el("printResultBanner");
+            res.className = "banner success";
+            res.textContent = `Simulation Complete: ${payload.paper_size}, ${payload.copies}x (${el("colorAutoBtn").textContent}) • Temporary files purged`;
+            res.classList.remove("hidden");
+            el("printBtn").disabled = false;
+          }, 450);
+          return;
+        }
+
+        try {
+          const resp = await apiFetch(`/api/jobs/${state.jobId}/print`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.detail || "Print failed.");
+
+          prog.classList.add("hidden");
+          const res = el("printResultBanner");
+          res.className = "banner success";
+          res.textContent = `${data.status}: ${data.message} • ${data.total_sheets} sheet(s) • Temp files purged`;
+          res.classList.remove("hidden");
+        } catch (err) {
+          prog.classList.add("hidden");
+          const res = el("printResultBanner");
+          res.className = "banner error";
+          res.textContent = err.message || "Printing error.";
+          res.classList.remove("hidden");
+        } finally {
+          el("printBtn").disabled = false;
+        }
+      });
+
+      el("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        el("loginError").classList.add("hidden");
+        try {
+          const resp = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: el("loginUser").value,
+              password: el("loginPass").value,
+              client_name: el("loginClientName").value,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.detail || "Login failed.");
+          state.token = data.token;
+          state.clientName = data.client_name || "";
+          sessionStorage.setItem("dp_token", state.token);
+          sessionStorage.setItem("dp_client_name", state.clientName);
+          await bootstrapSession();
+        } catch (err) {
+          el("loginError").textContent = err.message;
+          el("loginError").classList.remove("hidden");
+        }
+      });
+
+      el("logoutBtn").addEventListener("click", async () => {
+        try { await apiFetch("/api/auth/logout", { method: "POST" }); } catch (_) {}
+        state.token = "";
+        sessionStorage.removeItem("dp_token");
+        showView("login");
+      });
+
+      async function bootstrapSession() {
+        if (isDemo) {
+          el("subtitleLine").textContent = "SMART OFFICE PRINTING SYSTEM • DEMO";
+          openPrintWorkspace(
+            "demo-job",
+            {
+              total_pages: 6,
+              is_color_doc: true,
+              color_pages: [2, 5],
+              bw_pages: [1, 3, 4, 6],
+              recommended_mode: "color",
+              summary: "Color detected on 2 of 6 pages (Pages 2, 5)",
+            },
+            { is_ready: true, headline: "Printer Ready", dry_run: true }
+          );
+          return;
+        }
+
+        if (state.bootstrapCode) {
+          const code = state.bootstrapCode;
+          state.bootstrapCode = "";
+          try {
+            const ex = await fetch("/api/auth/exchange", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ code }),
+            });
+            if (ex.ok) {
+              const exData = await ex.json();
+              state.token = exData.token || "";
+              state.clientName = exData.client_name || "";
+              sessionStorage.setItem("dp_token", state.token);
+              sessionStorage.setItem("dp_client_name", state.clientName);
+            }
+          } catch (_) {}
+          const cleanUrl = state.jobId ? `/?job_id=${encodeURIComponent(state.jobId)}` : "/";
+          window.history.replaceState({}, "", cleanUrl);
+        }
+
+        try {
+          const resp = await fetch("/api/test", { headers: authHeaders() });
+          if (resp.status === 401) {
+            showView("login");
+            el("printerText").textContent = "Sign in required";
+            return;
+          }
+          const testData = await resp.json();
+          updatePrinterBadge(testData.printer);
+
+          if (state.jobId) {
+            const jResp = await apiFetch(`/api/jobs/${state.jobId}`);
+            if (jResp.ok) {
+              const jData = await jResp.json();
+              openPrintWorkspace(jData.job_id, jData.analysis, jData.printer);
+              return;
+            }
+          }
+          showView("upload");
+        } catch (_) {
+          showView("login");
+        }
+      }
+
+      window.DP_SET_SESSION = function (token, clientName, jobId) {
+        state.token = token || "";
+        state.clientName = clientName || "";
+        if (jobId) state.jobId = jobId;
+        sessionStorage.setItem("dp_token", state.token);
+        sessionStorage.setItem("dp_client_name", state.clientName);
+        bootstrapSession();
+      };
+
+      bootstrapSession();
+    })();
+  </script>
+  <script>(function(){var b=document.getElementById('themeToggle');if(!b)return;b.addEventListener('click',function(){var r=document.documentElement;var n=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',n);try{localStorage.setItem('digiprint-theme',n);}catch(e){}});})();</script>
+<!-- DigiPrint support widget: feedback, registration, updates -->
+<style>
+#dpsBtn{position:fixed;right:18px;bottom:18px;z-index:9000;background:var(--primary,#1faa59);color:#fff;border:0;border-radius:99px;padding:10px 18px;font:600 13px var(--font,system-ui);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#dpsBtn:hover{background:var(--primary-hover,#178a47)}#dpsDot{display:none;width:9px;height:9px;border-radius:50%;background:#f59e0b;margin-left:8px}
+#dpsBack{display:none;position:fixed;inset:0;z-index:9001;background:rgba(0,0,0,.55);align-items:center;justify-content:center}
+#dpsBack.open{display:flex}
+#dpsBox{width:min(480px,94vw);max-height:90vh;overflow:auto;background:var(--bg,#121416);color:var(--text,#eee);border:1px solid var(--border-strong,#444);border-radius:14px;padding:20px;font:14px var(--font,system-ui)}
+#dpsBox h3{margin:0 0 4px}#dpsBox .dps-sub{color:var(--muted,#999);font-size:12px;margin-bottom:12px}
+.dps-tabs{display:flex;gap:6px;margin-bottom:14px}.dps-tabs button{flex:1;background:none;border:1px solid var(--border,#333);color:var(--muted,#999);border-radius:8px;padding:7px;cursor:pointer;font:inherit}
+.dps-tabs button.on{border-color:var(--primary,#1faa59);color:var(--primary,#1faa59);font-weight:600}
+#dpsBox label{display:block;font-size:12px;color:var(--muted,#999);margin:10px 0 4px}
+#dpsBox input[type=text],#dpsBox input[type=email],#dpsBox select,#dpsBox textarea{width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid var(--border-strong,#444);border-radius:8px;padding:8px 10px;font:inherit}
+#dpsBox textarea{min-height:90px;resize:vertical}
+.dps-row{display:flex;gap:8px;margin-top:14px;align-items:center}.dps-go{background:var(--primary,#1faa59);color:#fff;border:0;border-radius:8px;padding:8px 18px;font:600 13px inherit;cursor:pointer}
+.dps-x{background:none;border:1px solid var(--border-strong,#444);color:inherit;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+.dps-stars{font-size:28px;cursor:pointer;color:#f59e0b;user-select:none}.dps-msg{font-size:13px;margin-top:10px;min-height:18px}
+.dps-chk{display:flex!important;gap:8px;align-items:flex-start;color:inherit!important;font-size:13px!important}
+#dpsBanner{display:none;position:fixed;top:0;left:0;right:0;z-index:8999;background:#178a47;color:#fff;padding:9px 16px;font:600 13px var(--font,system-ui);text-align:center}
+#dpsBanner button{margin-left:12px;background:#fff;color:#136f39;border:0;border-radius:6px;padding:4px 12px;font:600 12px inherit;cursor:pointer}
+</style>
+<div id="dpsBanner"></div>
+<button id="dpsBtn" type="button">Feedback &amp; Support<span id="dpsDot"></span></button>
+<div id="dpsBack"><div id="dpsBox" role="dialog" aria-modal="true" aria-label="Feedback and support">
+  <h3>DigiPrint Support</h3><div class="dps-sub">A product of DigiSheba BD. Your documents are never sent.</div>
+  <div class="dps-tabs"><button data-p="fb" class="on">Feedback</button><button data-p="rg">Register</button><button data-p="up" id="dpsUpTab" style="display:none">Updates</button></div>
+
+  <div id="dps-fb">
+    <label>Type</label><select id="dpsKind"><option value="feedback">Feedback / suggestion</option><option value="rating">Rate DigiPrint</option><option value="bug">Report a problem</option></select>
+    <label>Rating</label><div class="dps-stars" id="dpsStars"></div>
+    <label>Message</label><textarea id="dpsMsg" maxlength="4000" placeholder="Tell us what you think, or what went wrong"></textarea>
+    <label>Email (optional, only if you want a reply)</label><input type="email" id="dpsMail" maxlength="254">
+    <div class="dps-row"><button class="dps-go" id="dpsSend">Send</button><button class="dps-x" data-close>Close</button></div>
+  </div>
+
+  <div id="dps-rg" style="display:none">
+    <div id="dpsRegDone" style="display:none"><p>Registered as <b id="dpsRegWho"></b>. Thank you!</p><div class="dps-row"><button class="dps-x" id="dpsReReg">Update details</button><button class="dps-x" data-close>Close</button></div></div>
+    <div id="dpsRegForm">
+      <label>Full name</label><input type="text" id="dpsRn" maxlength="100"><label>Email</label><input type="email" id="dpsRe" maxlength="254">
+      <label>Organization (optional)</label><input type="text" id="dpsRo" maxlength="120"><label>Phone (optional)</label><input type="text" id="dpsRp" maxlength="32">
+      <label class="dps-chk"><input type="checkbox" id="dpsRnews"> Send me DigiPrint news and updates by email. I can unsubscribe at any time.</label>
+      <div class="dps-row"><button class="dps-go" id="dpsReg">Register</button><button class="dps-x" data-close>Close</button></div>
+    </div>
+  </div>
+
+  <div id="dps-up" style="display:none">
+    <p>Installed version: <b id="dpsCur">-</b></p><div id="dpsUpInfo">Checking...</div>
+    <div class="dps-row"><button class="dps-go" id="dpsInstall" style="display:none">Update now &amp; restart</button><button class="dps-x" id="dpsCheck">Check again</button><button class="dps-x" data-close>Close</button></div>
+  </div>
+  <div class="dps-msg" id="dpsOut" role="status"></div>
+</div></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),back=$('dpsBack');let rating=0,poll=null;
+const out=(t,bad)=>{$('dpsOut').textContent=t;$('dpsOut').style.color=bad?'#ef4444':'#1faa59'};
+const api=async(u,o)=>{const r=await fetch(u,Object.assign({credentials:'same-origin'},o));const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Request failed');return j};
+const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+function stars(){$('dpsStars').innerHTML=[1,2,3,4,5].map(i=>`<span data-s="${i}">${i<=rating?'\u2605':'\u2606'}</span>`).join('')}stars();
+$('dpsStars').onclick=e=>{if(e.target.dataset.s){rating=+e.target.dataset.s;stars()}};
+function tab(p){['fb','rg','up'].forEach(x=>$('dps-'+x).style.display=x===p?'':'none');document.querySelectorAll('.dps-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));out('');if(p==='up')checkUp(true)}
+document.querySelector('.dps-tabs').onclick=e=>{if(e.target.dataset.p)tab(e.target.dataset.p)};
+$('dpsBtn').onclick=()=>{back.classList.add('open');showReg()};
+back.onclick=e=>{if(e.target===back||e.target.hasAttribute('data-close'))back.classList.remove('open')};
+$('dpsSend').onclick=async()=>{const kind=$('dpsKind').value;if(kind==='rating'&&!rating)return out('Please choose a star rating.',1);
+ if(kind!=='rating'&&!$('dpsMsg').value.trim()&&!rating)return out('Please write a message.',1);
+ try{await post('/api/support/feedback',{kind,rating,message:$('dpsMsg').value,email:$('dpsMail').value.trim(),name:localStorage.getItem('dp-reg-name')||''});out('Thank you! Your '+(kind==='bug'?'report':'feedback')+' was sent.');$('dpsMsg').value='';rating=0;stars()}catch(x){out(x.message,1)}};
+function showReg(){const n=localStorage.getItem('dp-reg-name');$('dpsRegDone').style.display=n?'':'none';$('dpsRegForm').style.display=n?'none':'';if(n)$('dpsRegWho').textContent=n}
+$('dpsReReg').onclick=()=>{localStorage.removeItem('dp-reg-name');showReg()};
+$('dpsReg').onclick=async()=>{const b={name:$('dpsRn').value.trim(),email:$('dpsRe').value.trim(),organization:$('dpsRo').value.trim(),phone:$('dpsRp').value.trim(),newsletter:$('dpsRnews').checked};
+ if(!b.name||!b.email)return out('Name and email are required.',1);
+ try{await post('/api/support/register',b);localStorage.setItem('dp-reg-name',b.name);showReg();out('Registered. Thank you!')}catch(x){out(x.message,1)}};
+async function checkUp(force){try{const u=await api('/api/support/update'+(force?'?force=true':''));$('dpsUpTab').style.display='';$('dpsCur').textContent=u.current;
+ const ban=$('dpsBanner'),dot=$('dpsDot');
+ if(u.stage==='downloading'||u.stage==='installing'){$('dpsUpInfo').textContent=u.stage==='downloading'?'Downloading update... '+u.percent+'%':'Installing. DigiPrint will restart by itself...';$('dpsInstall').style.display='none';if(!poll)poll=setInterval(()=>checkUp(false),1500);return}
+ if(poll){clearInterval(poll);poll=null}
+ if(u.stage==='error'){$('dpsUpInfo').textContent='Update failed: '+u.error;}
+ if(u.available){dot.style.display='inline-block';$('dpsInstall').style.display='';$('dpsUpInfo').innerHTML='<b>Version '+esc(u.version)+' is available.</b>'+(u.mandatory?' (required)':'')+'<pre style="white-space:pre-wrap;font:inherit;margin:8px 0">'+esc(u.notes||'')+'</pre>';
+  ban.style.display='block';ban.innerHTML='DigiPrint '+esc(u.version)+' is available <button id="dpsBanBtn">View update</button>';$('dpsBanBtn').onclick=()=>{back.classList.add('open');tab('up')}}
+ else{dot.style.display='none';ban.style.display='none';$('dpsInstall').style.display='none';if(u.stage!=='error')$('dpsUpInfo').textContent='You have the latest version.'}
+ }catch(x){/* not on the Host PC or offline: updates tab stays hidden */}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('dpsCheck').onclick=()=>checkUp(true);
+$('dpsInstall').onclick=async()=>{if(!confirm('DigiPrint will download the update, close, install, and start again automatically. Printing will pause for about a minute. Continue?'))return;
+ try{await post('/api/support/update/install',{});checkUp(false)}catch(x){out(x.message,1)}};
+checkUp(false);setInterval(()=>checkUp(false),3600000);
+})();
+</script>
+</body>
+</html>
