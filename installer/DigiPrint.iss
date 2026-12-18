@@ -7,7 +7,7 @@
 #endif
 #define AppName "DigiPrint"
 #ifndef AppVersion
-  #define AppVersion "1.0.2"
+  #define AppVersion "1.0.3"
 #endif
 #define Publisher "DigiSheba BD"
 #define SiteUrl "https://digishebabd.vercel.app/"

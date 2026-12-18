@@ -11,7 +11,7 @@ a = Analysis(
     datas=[(str(ROOT / s), d) for s, d in [('host/web_ui', 'host/web_ui'), ('host/bin/SumatraPDF.exe', 'host/bin')]],
     hiddenimports=['uvicorn.logging', 'uvicorn.loops', 'uvicorn.loops.auto', 'uvicorn.protocols', 'uvicorn.protocols.http',
                    'uvicorn.protocols.http.auto', 'uvicorn.lifespan', 'uvicorn.lifespan.on', 'win32timezone', 'pythoncom',
-                   'pywintypes', 'webview.platforms.edgechromium', 'pystray._win32'],
+                   'pywintypes', 'win32ui', 'win32con', 'PIL.ImageWin', 'webview.platforms.edgechromium', 'pystray._win32'],
     hookspath=[], hooksconfig={}, runtime_hooks=[],
     excludes=['tkinter', 'matplotlib', 'scipy', 'torch', 'cv2', 'pandas', 'IPython', 'pytest'],
     noarchive=False, optimize=0,

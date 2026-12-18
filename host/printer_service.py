@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import shutil
 import subprocess
 import sys
@@ -12,6 +13,7 @@ from typing import Any
 
 from shared.constants import PRINT_COMMAND_TIMEOUT_SECONDS
 
+log = logging.getLogger("digiprint.printer")
 _CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 # Windows winspool PRINTER_STATUS_* bitmask constants
@@ -253,6 +255,7 @@ class PrinterService:
             cmd = self.build_sumatra_args(
                 sumatra, queue_name, pdf_path, safe_copies, collate
             )
+            sumatra_problem = ""
             try:
                 proc = subprocess.run(
                     cmd,
@@ -261,22 +264,27 @@ class PrinterService:
                     timeout=PRINT_COMMAND_TIMEOUT_SECONDS,
                     creationflags=_CREATE_NO_WINDOW,
                 )
-            except subprocess.TimeoutExpired as exc:
-                raise PrintExecutionError(
-                    f"Printing timed out waiting for SumatraPDF ({PRINT_COMMAND_TIMEOUT_SECONDS}s)."
-                ) from exc
+                if proc.returncode != 0:
+                    raw = (proc.stderr or "") + "\n" + (proc.stdout or "")
+                    # SumatraPDF echoes its own "ParseFlags: ..." debug lines; they are noise, not the cause.
+                    lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("ParseFlags:")]
+                    sumatra_problem = f"exit code {proc.returncode}" + (f": {' '.join(lines)}" if lines else "")
+            except subprocess.TimeoutExpired:
+                sumatra_problem = f"timed out after {PRINT_COMMAND_TIMEOUT_SECONDS}s"
 
-            if proc.returncode != 0:
-                raw = (proc.stderr or "") + "\n" + (proc.stdout or "")
-                # SumatraPDF echoes its own "ParseFlags: ..." debug lines; they are noise, not the cause.
-                lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("ParseFlags:")]
-                detail = " ".join(lines)
-                raise PrintExecutionError(
-                    f"Printing to '{queue_name}' failed (SumatraPDF exit code {proc.returncode})"
-                    + (f": {detail}" if detail else "")
-                    + ". Check that the printer is switched on, has paper, is not in 'Offline' mode in Windows "
-                    "Devices and Printers, and that the document is not password protected."
-                )
+            if sumatra_problem:
+                log.warning("SumatraPDF could not print to '%s' (%s); trying the Windows print engine.", queue_name, sumatra_problem)
+                try:
+                    from host.gdi_print import GdiPrintError, print_pdf_gdi
+
+                    print_pdf_gdi(pdf_path, queue_name, copies=safe_copies, collate=collate)
+                    log.info("Printed to '%s' with the Windows print engine.", queue_name)
+                except GdiPrintError as gdi_exc:
+                    raise PrintExecutionError(
+                        f"Printing to '{queue_name}' failed. SumatraPDF: {sumatra_problem}. Windows print engine: {gdi_exc}. "
+                        "Check that the printer is switched on, has paper, is not 'Offline' in Windows Devices and Printers, "
+                        "and that this PC can print to it from Notepad."
+                    ) from gdi_exc
 
             return PrintDispatchResult(
                 queue_name=queue_name,

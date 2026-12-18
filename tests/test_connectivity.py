@@ -120,12 +120,8 @@ def test_print_to_missing_printer_gives_clear_error(tmp_path, monkeypatch):
     assert "'HP_Color' is not installed" in msg and "Epson L3250" in msg and "ParseFlags" not in msg
 
 
-def test_sumatra_noise_is_not_shown_as_the_reason(tmp_path, monkeypatch):
+def _failing_sumatra(tmp_path, monkeypatch, ps):
     import subprocess
-
-    import pytest
-
-    from host import printer_service as ps
 
     pdf = tmp_path / "a.pdf"
     pdf.write_bytes(b"%PDF-1.4\n")
@@ -134,6 +130,61 @@ def test_sumatra_noise_is_not_shown_as_the_reason(tmp_path, monkeypatch):
     monkeypatch.setattr(ps, "list_windows_printers", lambda: [{"name": "Epson"}])
     fake = subprocess.CompletedProcess([], 1, stdout="", stderr="ParseFlags: argName: '-silent', arg: 1\n")
     monkeypatch.setattr(ps.subprocess, "run", lambda *a, **k: fake)
+    return svc, pdf
+
+
+def test_sumatra_failure_falls_back_to_windows_print_engine(tmp_path, monkeypatch):
+    from host import gdi_print, printer_service as ps
+
+    svc, pdf = _failing_sumatra(tmp_path, monkeypatch, ps)
+    seen = {}
+    monkeypatch.setattr(gdi_print, "print_pdf_gdi", lambda p, q, **k: seen.update(q=q, **k) or 1)
+    res = svc.print_pdf(pdf, "Epson", copies=2, dry_run=False)
+    assert res.dry_run is False and seen["q"] == "Epson" and seen["copies"] == 2
+
+
+def test_both_engines_failing_reports_both_without_noise(tmp_path, monkeypatch):
+    import pytest
+
+    from host import gdi_print, printer_service as ps
+
+    svc, pdf = _failing_sumatra(tmp_path, monkeypatch, ps)
+
+    def boom(*a, **k):
+        raise gdi_print.GdiPrintError("Unable to open printer")
+
+    monkeypatch.setattr(gdi_print, "print_pdf_gdi", boom)
     with pytest.raises(ps.PrintExecutionError) as e:
         svc.print_pdf(pdf, "Epson", dry_run=False)
-    assert "ParseFlags" not in str(e.value) and "exit code 1" in str(e.value) and "switched on" in str(e.value)
+    m = str(e.value)
+    assert "ParseFlags" not in m and "exit code 1" in m and "Unable to open printer" in m and "Notepad" in m
+
+
+def test_gdi_prints_every_page_and_copy_to_pdf_printer(tmp_path):
+    import os
+    import sys
+
+    import pytest
+
+    if sys.platform != "win32" or os.environ.get("CI"):
+        pytest.skip("needs a real Windows printer driver; run locally")
+    fitz = pytest.importorskip("fitz")
+    from host.gdi_print import GdiPrintError, print_pdf_gdi
+    from host.printer_service import list_windows_printers
+
+    if not any(p["name"] == "Microsoft Print to PDF" for p in list_windows_printers()):
+        pytest.skip("Microsoft Print to PDF not installed")
+    d = fitz.open()
+    for i in range(2):
+        d.new_page(width=842 if i else 595, height=595 if i else 842).insert_text((50, 80), f"P{i}")
+    src, out = tmp_path / "in.pdf", tmp_path / "out.pdf"
+    d.save(src)
+    assert print_pdf_gdi(src, "Microsoft Print to PDF", copies=2, output_file=str(out)) == 4
+    import time
+    for _ in range(20):
+        if out.exists() and out.stat().st_size > 0:
+            break
+        time.sleep(0.3)
+    assert fitz.open(out).page_count == 4
+    with pytest.raises(GdiPrintError):
+        print_pdf_gdi(src, "NoSuchPrinterXYZ")
