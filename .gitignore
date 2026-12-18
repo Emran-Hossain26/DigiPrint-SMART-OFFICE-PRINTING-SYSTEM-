@@ -46,3 +46,6 @@ Thumbs.db
 .pytest_cache/
 
 SIGNPATH_FORM_ANSWERS.txt
+
+# SumatraPDF writes this next to the exe when run
+host/bin/SumatraPDF-settings.txt
