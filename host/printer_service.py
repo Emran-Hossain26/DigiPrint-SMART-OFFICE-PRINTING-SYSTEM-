@@ -242,6 +242,14 @@ class PrinterService:
                     "SumatraPDF.exe not found in host/bin/SumatraPDF.exe."
                 )
 
+            installed = [p["name"] for p in list_windows_printers()]
+            if installed and queue_name.strip().lower() not in {n.lower() for n in installed}:
+                raise PrintExecutionError(
+                    f"Printer '{queue_name}' is not installed on the Host PC, so nothing could be printed. "
+                    f"Printers found on the Host: {', '.join(installed)}. "
+                    "On the Host PC open DigiPrint Host and choose the correct Color / Black & White printer."
+                )
+
             cmd = self.build_sumatra_args(
                 sumatra, queue_name, pdf_path, safe_copies, collate
             )
@@ -259,8 +267,16 @@ class PrinterService:
                 ) from exc
 
             if proc.returncode != 0:
-                detail = proc.stderr.strip() or proc.stdout.strip() or f"exit code {proc.returncode}"
-                raise PrintExecutionError(f"SumatraPDF print failed: {detail}")
+                raw = (proc.stderr or "") + "\n" + (proc.stdout or "")
+                # SumatraPDF echoes its own "ParseFlags: ..." debug lines; they are noise, not the cause.
+                lines = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("ParseFlags:")]
+                detail = " ".join(lines)
+                raise PrintExecutionError(
+                    f"Printing to '{queue_name}' failed (SumatraPDF exit code {proc.returncode})"
+                    + (f": {detail}" if detail else "")
+                    + ". Check that the printer is switched on, has paper, is not in 'Offline' mode in Windows "
+                    "Devices and Printers, and that the document is not password protected."
+                )
 
             return PrintDispatchResult(
                 queue_name=queue_name,

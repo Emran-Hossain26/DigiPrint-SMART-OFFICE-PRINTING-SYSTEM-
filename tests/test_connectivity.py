@@ -102,3 +102,38 @@ def test_refused_and_dns_messages(monkeypatch):
     monkeypatch.setattr(ct, "discover_hosts", lambda t=1.2: [])
     assert "not running" in ct.explain_unreachable("h", 5050, "refused")
     assert "Cannot find" in ct.explain_unreachable("nohost", 5050, "dns")
+
+
+def test_print_to_missing_printer_gives_clear_error(tmp_path, monkeypatch):
+    import pytest
+
+    from host import printer_service as ps
+
+    pdf = tmp_path / "a.pdf"
+    pdf.write_bytes(b"%PDF-1.4\n")
+    svc = ps.PrinterService(tmp_path / "dry")
+    monkeypatch.setattr(ps, "find_sumatra_exe", lambda: tmp_path / "Sumatra.exe")
+    monkeypatch.setattr(ps, "list_windows_printers", lambda: [{"name": "Epson L3250"}])
+    with pytest.raises(ps.PrintExecutionError) as e:
+        svc.print_pdf(pdf, "HP_Color", dry_run=False)
+    msg = str(e.value)
+    assert "'HP_Color' is not installed" in msg and "Epson L3250" in msg and "ParseFlags" not in msg
+
+
+def test_sumatra_noise_is_not_shown_as_the_reason(tmp_path, monkeypatch):
+    import subprocess
+
+    import pytest
+
+    from host import printer_service as ps
+
+    pdf = tmp_path / "a.pdf"
+    pdf.write_bytes(b"%PDF-1.4\n")
+    svc = ps.PrinterService(tmp_path / "dry")
+    monkeypatch.setattr(ps, "find_sumatra_exe", lambda: tmp_path / "Sumatra.exe")
+    monkeypatch.setattr(ps, "list_windows_printers", lambda: [{"name": "Epson"}])
+    fake = subprocess.CompletedProcess([], 1, stdout="", stderr="ParseFlags: argName: '-silent', arg: 1\n")
+    monkeypatch.setattr(ps.subprocess, "run", lambda *a, **k: fake)
+    with pytest.raises(ps.PrintExecutionError) as e:
+        svc.print_pdf(pdf, "Epson", dry_run=False)
+    assert "ParseFlags" not in str(e.value) and "exit code 1" in str(e.value) and "switched on" in str(e.value)
