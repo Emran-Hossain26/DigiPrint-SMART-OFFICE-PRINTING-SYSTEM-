@@ -9,7 +9,7 @@ BRAND_ORG_URL = "https://digishebabd.vercel.app/"
 REPO_URL = "https://github.com/Emran-Hossain26/DigiPrint-SMART-OFFICE-PRINTING-SYSTEM-"
 BRAND_AUTHOR = "Md Emran Hossain"
 BRAND_AUTHOR_URL = "https://emranhossain-it.vercel.app/"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 # Creator console (set at build time or via console.json next to the exe; empty = disabled)
 CONSOLE_URL = ""
 CONSOLE_KEY = ""
@@ -22,6 +22,7 @@ AUTOSTART_TASK_NAME = "DigiPrint-Host-Autostart"
 HOST_MUTEX_NAME = "Global\\DigiPrint_Host_SingleInstance_Mutex"
 
 DEFAULT_PORT = 5050
+DISCOVERY_PORT = 50500   # UDP: Clients broadcast here to find the Host automatically
 PORT_SCAN_LIMIT = 50
 DEFAULT_MAX_UPLOAD_MB = 100
 

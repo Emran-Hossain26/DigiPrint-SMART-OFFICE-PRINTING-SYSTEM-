@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>(function(){var t;try{t=localStorage.getItem('digiprint-theme');}catch(e){}if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}document.documentElement.setAttribute('data-theme',t);})();</script>
+  <script>(function(){var t;try{t=localStorage.getItem('digiprint-theme');}catch(e){}var q=(location.search.match(/[?&]theme=(light|dark)/)||[])[1];if(q)t=q;if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='rgb%2823%2C138%2C71%29'/%3E%3Cg%20transform='translate%284%204%29%20scale%281%29'%20fill='none'%20stroke='white'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='1.5'%20y='4'%20width='10'%20height='7.5'%20rx='1.2'%3E%3C/rect%3E%3Cpath%20d='M6.5%2011.5V14M4%2014h5'%3E%3C/path%3E%3Cpath%20d='M14.5%2011.5V8h5v3.5'%3E%3C/path%3E%3Crect%20x='12.5'%20y='11.5'%20width='9'%20height='5.5'%20rx='1.2'%3E%3C/rect%3E%3Crect%20x='14.5'%20y='15.2'%20width='5'%20height='3.8'%20rx='.6'%3E%3C/rect%3E%3Cpath%20d='M11.4%2014h1.1'%3E%3C/path%3E%3Crect%20x='9.3'%20y='12.9'%20width='2.2'%20height='2.2'%20rx='.45'%20fill='white'%20stroke='none'%3E%3C/rect%3E%3C/g%3E%3C/svg%3E" />
   <title>DigiPrint — Host Control Panel</title>
   <style>
@@ -263,7 +263,7 @@ table th{font-size:11px!important;letter-spacing:.08em;text-transform:uppercase;
     </header>
 
     <div id="publicNetWarning" class="banner warn hidden">
-      Active Windows network profile is set to Public. Switch Windows network to Private/Domain to permit inbound LAN print connections.
+      Other PCs cannot connect yet: Windows Firewall is blocking DigiPrint. Press Apply Rule next to Firewall Rule below and choose Yes. No network change is needed.
     </div>
     <div id="credWarning" class="banner err hidden">
       Host credentials are not configured. Open Settings &amp; Queues below to create a Username and Password.
@@ -517,13 +517,13 @@ table th{font-size:11px!important;letter-spacing:.08em;text-transform:uppercase;
 
         el("dryRunPill").classList.toggle("hidden", !cfg.dry_run);
         el("credWarning").classList.toggle("hidden", Boolean(cfg.has_credentials));
-        el("publicNetWarning").classList.toggle("hidden", !(data.network_profile && data.network_profile.has_public_profile));
+        el("publicNetWarning").classList.toggle("hidden", Boolean(fw.ok));
 
         el("adminPill").textContent = data.is_admin ? "LIVE (ADMIN)" : "LIVE";
         el("valIp").textContent = cfg.host_ip || net.primary_ip || "-";
         el("valHostname").textContent = net.hostname || "-";
         el("valPort").textContent = String(cfg.port || 5050);
-        el("valFirewall").textContent = fw.exists ? (fw.port_matches ? "Active (OK)" : "Port Mismatch") : "Missing";
+        el("valFirewall").textContent = fw.ok ? "Active (OK)" : (fw.exists ? (fw.port_matches ? "Blocked on Public network" : "Port Mismatch") : "Missing");
 
         const cq = health.color_queue || {};
         const bq = health.bw_queue || {};
@@ -652,7 +652,7 @@ table th{font-size:11px!important;letter-spacing:.08em;text-transform:uppercase;
             },
             network_info: { hostname: "HR1", primary_ip: "192.168.100.3", candidates: [{ interface: "Ethernet", ip: "192.168.100.3" }] },
             network_profile: { has_public_profile: false },
-            firewall: { exists: true, port_matches: true },
+            firewall: { exists: true, ok: true, port_matches: true },
             printers: [
               { name: "Epson_L3210_Color", state: "Ready" },
               { name: "Epson_L3210_BW", state: "Ready" },

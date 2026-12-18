@@ -3,9 +3,54 @@
 from __future__ import annotations
 
 import socket
+import subprocess
+import sys
 from typing import Any
 
 import httpx
+
+from shared.discovery import discover_hosts
+
+
+def _ping(host: str) -> bool:
+    """One quick ICMP echo; True if the PC answers (it is on the network even if a port is blocked)."""
+    try:
+        flags = ["-n", "1", "-w", "900"] if sys.platform == "win32" else ["-c", "1", "-W", "1"]
+        return subprocess.run(
+            ["ping", *flags, host], capture_output=True, timeout=5,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        ).returncode == 0
+    except Exception:
+        return False
+
+
+def explain_unreachable(host: str, port: int, kind: str) -> str:
+    """Plain-language reason + the exact next step. kind: 'timeout' | 'refused' | 'dns'."""
+    if kind == "dns":
+        return f"Cannot find '{host}' on the network. Check the name or IP address, or use 'Find Host automatically'."
+    if kind == "refused":
+        text = (
+            f"The Host PC is reachable, but DigiPrint Host is not running on port {port}. "
+            "Start DigiPrint Host on that PC (look for the tray icon) or use the port shown in its Host panel."
+        )
+    elif _ping(host):
+        text = (
+            f"The Host PC answers, but Windows Firewall on it is blocking port {port}. "
+            "On the Host PC open DigiPrint Host, press 'Apply Rule' next to Firewall Rule, and choose Yes."
+        )
+    else:
+        text = (
+            f"Cannot reach {host}. Check that the Host PC is switched on, that the IP address is right "
+            "(use 'Find Host automatically'), and that both PCs are on the same network."
+        )
+    try:
+        others = [h for h in discover_hosts(1.2) if not (h["ip"] == host and h["port"] == port)]
+        if others:
+            h = others[0]
+            text += f" A DigiPrint Host was found at {h['ip']}:{h['port']}: use that address."
+    except Exception:
+        pass
+    return text
 
 
 def run_connection_test(
@@ -57,21 +102,15 @@ def run_connection_test(
                     }
                 steps["reachable"] = {"ok": True, "detail": f"Connected to {clean_host}:{port}"}
             except httpx.ConnectTimeout:
-                steps["reachable"] = {"ok": False, "detail": "Connection timed out"}
-                return {
-                    "live": False,
-                    "badge": "RED / OFFLINE",
-                    "steps": steps,
-                    "error_message": "Port blocked by firewall or Host PC unreachable on LAN.",
-                }
+                msg_t = explain_unreachable(clean_host, int(port), "timeout")
+                steps["reachable"] = {"ok": False, "detail": "No answer (timed out)"}
+                return {"live": False, "badge": "RED / OFFLINE", "steps": steps, "error_message": msg_t}
             except httpx.ConnectError as exc:
                 msg = str(exc).lower()
-                hint = (
-                    "Wrong IP/Hostname (DNS lookup failed)."
-                    if ("getaddrinfo" in msg or "name or service" in msg)
-                    else "Host app stopped or port blocked by Windows Firewall."
-                )
-                steps["reachable"] = {"ok": False, "detail": hint}
+                kind = "dns" if ("getaddrinfo" in msg or "name or service" in msg or "not known" in msg) else (
+                    "refused" if ("refused" in msg or "10061" in msg) else "timeout")
+                hint = explain_unreachable(clean_host, int(port), kind)
+                steps["reachable"] = {"ok": False, "detail": {"dns": "Name not found", "refused": "Host app not running"}.get(kind, "No answer")}
                 return {
                     "live": False,
                     "badge": "RED / OFFLINE",

@@ -22,7 +22,7 @@ from host.cleanup import TempReaper, delete_job_dir, schedule_job_cleanup, wipe_
 from host.color_detector import analyze_pdf_color, evaluate_color_for_selection
 from host.config import HostConfigManager
 from host.converter import ConversionError, convert_to_pdf, get_converter_capabilities
-from host.firewall import ensure_firewall_rule, get_firewall_status
+from host.firewall import ensure_firewall_rule_elevated, get_firewall_status
 from host.logger import PrintLogEntry, PrivacyAppLogger, RedactedPrintLogger
 from host.pdf_processor import PrintBakeOptions, bake_print_pdf, parse_page_range
 from host.queue_setup import get_queue_setup_state, setup_dual_queues
@@ -763,7 +763,7 @@ def create_app(context: HostAppContext | None = None) -> FastAPI:
     @app.post("/api/host/firewall", dependencies=[Depends(require_loopback)])
     def api_host_apply_firewall() -> dict[str, Any]:
         port = ctx.config_mgr.get().port
-        ok, msg = ensure_firewall_rule(port)
+        ok, msg = ensure_firewall_rule_elevated(port)
         return {"ok": ok, "message": msg, "firewall": get_firewall_status(port)}
 
     @app.post("/api/host/power-fix", dependencies=[Depends(require_loopback)])

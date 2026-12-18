@@ -7,7 +7,7 @@
 #endif
 #define AppName "DigiPrint"
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 #define Publisher "DigiSheba BD"
 #define SiteUrl "https://digishebabd.vercel.app/"
@@ -60,7 +60,15 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
+#if Role == "Host"
+Name: "hostautostart"; Description: "Start DigiPrint Host automatically when Windows starts (recommended, so other PCs can always print)"; GroupDescription: "Startup:"
+#endif
 Name: "telemetry"; Description: "Share basic usage information with DigiSheba BD to help improve DigiPrint (recommended). Never your documents or file names; see the privacy information shown before this page."; GroupDescription: "Privacy:"
+
+#if Role == "Host"
+[Registry]
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DigiPrint-Host"; ValueData: """{app}\DigiPrint-Host.exe"" --tray"; Flags: uninsdeletevalue; Tasks: hostautostart
+#endif
 
 [Dirs]
 Name: "{commonappdata}\DigiPrint"; Permissions: users-modify
@@ -85,6 +93,13 @@ Name: "{autoprograms}\{#AppName}\Uninstall {#AppName} {#Role}"; Filename: "{unin
 Name: "{autodesktop}\{#AppName} {#Role}"; Filename: "{app}\{#ExeName}"; Tasks: desktopicon
 
 [Run]
+#if Role == "Host"
+; Open the Host's ports for the local network on EVERY Windows network type (Domain, Private and Public), local subnet only.
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""DigiPrint-Host"""; Flags: runhidden waituntilterminated; StatusMsg: "Configuring Windows Firewall..."
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""DigiPrint-Host-Discovery"""; Flags: runhidden waituntilterminated
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""DigiPrint-Host"" dir=in action=allow protocol=TCP localport=5050 profile=any remoteip=localsubnet enable=yes"; Flags: runhidden waituntilterminated
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""DigiPrint-Host-Discovery"" dir=in action=allow protocol=UDP localport=50500 profile=any remoteip=localsubnet enable=yes"; Flags: runhidden waituntilterminated
+#endif
 Filename: "{tmp}\MicrosoftEdgeWebview2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "Installing Microsoft Edge WebView2 Runtime..."; Flags: waituntilterminated; Check: NeedsWebView2
 ; After an in-app silent update, start the app again automatically
 #if Role == "Host"
@@ -126,6 +141,7 @@ end;
 [UninstallRun]
 #if Role == "Host"
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""DigiPrint-Host"""; Flags: runhidden; RunOnceId: "DelFirewall"
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""DigiPrint-Host-Discovery"""; Flags: runhidden; RunOnceId: "DelFirewall2"
 #endif
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM {#ExeName}"; Flags: runhidden; RunOnceId: "KillApp"
 

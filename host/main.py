@@ -11,7 +11,7 @@ from typing import Any
 import uvicorn
 
 from host.cleanup import wipe_directory_contents
-from host.firewall import ensure_firewall_rule
+from host.firewall import ensure_firewall_rule, ensure_firewall_rule_elevated, get_firewall_status
 from host.server import HostAppContext, create_app
 from shared.constants import HOST_MUTEX_NAME
 from shared.desktop_shell import (
@@ -96,10 +96,18 @@ def _prepare_network_and_firewall(ctx: HostAppContext) -> int:
 
     if is_admin():
         ok, msg = ensure_firewall_rule(selected_port)
-        if ok:
-            ctx.app_logger.info(msg)
-        else:
-            ctx.app_logger.warning(msg)
+        (ctx.app_logger.info if ok else ctx.app_logger.warning)(msg)
+    else:
+        # Not elevated: if Clients could not connect (rule missing / Private-only), ask Windows for permission once.
+        def _repair() -> None:
+            try:
+                if not get_firewall_status(selected_port).get("ok"):
+                    ok2, msg2 = ensure_firewall_rule_elevated(selected_port)
+                    (ctx.app_logger.info if ok2 else ctx.app_logger.warning)(msg2)
+            except Exception:
+                pass
+
+        threading.Thread(target=_repair, name="DigiPrintFirewallRepair", daemon=True).start()
 
     return selected_port
 
@@ -132,6 +140,19 @@ def run_host(start_minimized: bool = False) -> int:
     )
     server_thread.start()
     _wait_for_server_ready(port)
+    try:
+        import socket as _socket
+
+        from shared import telemetry as _tel
+        from shared.discovery import DiscoveryResponder
+
+        responder = DiscoveryResponder(
+            lambda: {"name": _socket.gethostname(), "port": int(ctx.config_mgr.get().port), "version": _tel.APP_VERSION}
+        )
+        if not responder.start():
+            ctx.app_logger.warning("Discovery port is busy; Clients must enter the Host IP manually.")
+    except Exception:
+        pass
     try:
         from shared import telemetry
         from shared.network_utils import pick_primary_lan_ip

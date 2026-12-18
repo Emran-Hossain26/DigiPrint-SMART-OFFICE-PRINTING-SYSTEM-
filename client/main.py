@@ -84,6 +84,12 @@ def _build_setup_server(store: ClientConfigStore) -> FastAPI:
         defaults["is_admin"] = is_admin()
         return defaults
 
+    @app.get("/api/setup/discover")
+    def setup_discover() -> dict[str, Any]:
+        from shared.discovery import discover_hosts
+
+        return {"hosts": discover_hosts(1.8)}
+
     @app.get("/api/setup/telemetry")
     def get_telemetry() -> dict[str, bool]:
         from shared import telemetry
@@ -279,11 +285,12 @@ def run_daily_launcher(store: ClientConfigStore, file_path_arg: str | None = Non
                 _show_error_window("Session Error", "Could not initialize secure WebView session.")
                 return 1
             code = boot_resp.json()["code"]
-    except httpx.ConnectError:
-        _show_error_window(
-            "DigiPrint — Host Offline",
-            f"Could not connect to Host PC at {cfg.host}:{cfg.port}. Ensure DigiPrint-Host is running on HR1.",
-        )
+    except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+        from client.connection_tester import explain_unreachable
+
+        low = str(exc).lower()
+        kind = "refused" if ("refused" in low or "10061" in low) else ("dns" if "getaddrinfo" in low else "timeout")
+        _show_error_window("DigiPrint — Host Offline", explain_unreachable(cfg.host, cfg.port, kind))
         return 1
     except Exception as exc:
         _show_error_window("DigiPrint — Error", str(exc))
