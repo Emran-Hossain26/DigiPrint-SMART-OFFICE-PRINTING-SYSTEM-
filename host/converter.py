@@ -416,7 +416,7 @@ def _wrap_text_as_html(src_path: Path, html_path: Path) -> None:
 <style>
   @page {{ size: A4; margin: 14mm; }}
   body {{
-    font-family: "Segoe UI", "Nirmala UI", "Noto Sans Bengali", "Kalpurush", Consolas, monospace;
+    font-family: "Segoe UI", "Nirmala UI", "Noto Sans Bengali", "Kalpurush", "Nikosh", "SutonnyMJ", "Siyam Rupali", "AdorshoLipi", "Mukti", Consolas, monospace;
     font-size: 11pt;
     line-height: 1.5;
     color: #111;

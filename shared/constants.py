@@ -5,13 +5,13 @@ from __future__ import annotations
 APP_NAME = "DigiPrint"
 APP_TAGLINE = "SMART OFFICE PRINTING SYSTEM"
 BRAND_ORG = "DIGISHEBA BD"
-BRAND_ORG_URL = "https://digishebabd.vercel.app/"
+BRAND_ORG_URL = "https://www.digishebabd.com/"
 REPO_URL = "https://github.com/Emran-Hossain26/DigiPrint-SMART-OFFICE-PRINTING-SYSTEM-"
 BRAND_AUTHOR = "Md Emran Hossain"
 BRAND_AUTHOR_URL = "https://emranhossain-it.vercel.app/"
-APP_VERSION = "1.0.3"
+APP_VERSION = "1.0.4"
 # Creator console (set at build time or via console.json next to the exe; empty = disabled)
-CONSOLE_URL = ""
+CONSOLE_URL = "https://digiprint.digishebabd.com"
 CONSOLE_KEY = ""
 # Ed25519 public key that verifies update installers (private key stays with the creator)
 UPDATE_PUBLIC_KEY = "95rwGfPf3rCj3XBIRENpnbuZE+xXB2+zJMbl8cT0nCg="

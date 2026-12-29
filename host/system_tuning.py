@@ -15,7 +15,7 @@ _CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 _USB_SUBGROUP = "2a737441-1930-4402-8d77-b2bebba308a3"
 _USB_SUSPEND_SETTING = "48e6b7a6-50f5-4782-a5d4-53bb8f07e226"
 
-REQUIRED_FONTS: tuple[str, ...] = ("SutonnyMJ", "Nikosh", "Kalpurush", "SolaimanLipi")
+REQUIRED_FONTS: tuple[str, ...] = ("SutonnyMJ", "Nikosh", "Kalpurush", "SolaimanLipi", "Siyam Rupali", "AdorshoLipi", "Mukti")
 
 _HEX_RE = re.compile(r"0x[0-9a-fA-F]{8}")
 
@@ -142,10 +142,12 @@ def _installed_font_names() -> set[str]:
 def get_font_status(required: tuple[str, ...] = REQUIRED_FONTS) -> dict[str, Any]:
     """Report which of the required Bangla fonts are installed on the Host."""
     installed = _installed_font_names()
-    fonts = [
-        {"name": name, "installed": any(name.lower() in item for item in installed)}
-        for name in required
-    ]
+    fonts = []
+    for name in required:
+        # Check for exact or partial matches (e.g. "Nikosh" in "Nikosh Light")
+        found = any(name.lower() in item.lower() for item in installed)
+        fonts.append({"name": name, "installed": found})
+
     return {
         "fonts": fonts,
         "missing": [f["name"] for f in fonts if not f["installed"]],

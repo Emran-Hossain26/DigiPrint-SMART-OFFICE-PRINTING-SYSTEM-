@@ -151,12 +151,22 @@ class PrivacyAppLogger:
         self._logger.propagate = False
         self._logger.handlers.clear()
 
-        handler = RotatingFileHandler(
-            self.log_path,
-            maxBytes=2 * 1024 * 1024,
-            backupCount=3,
-            encoding="utf-8",
-        )
+        try:
+            handler = RotatingFileHandler(
+                self.log_path,
+                maxBytes=2 * 1024 * 1024,
+                backupCount=3,
+                encoding="utf-8",
+            )
+        except (PermissionError, OSError):
+            # Fallback to current dir if %LOCALAPPDATA% or %PROGRAMDATA% is locked
+            self.log_path = Path("app.log")
+            handler = RotatingFileHandler(
+                self.log_path,
+                maxBytes=2 * 1024 * 1024,
+                backupCount=1,
+                encoding="utf-8",
+            )
         handler.setFormatter(
             logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
         )

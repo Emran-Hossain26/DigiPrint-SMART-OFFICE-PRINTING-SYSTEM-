@@ -11,7 +11,7 @@ a = Analysis(
     datas=[(str(ROOT / s), d) for s, d in [('client/ui/setup_panel.html', 'client/ui')]],
     hiddenimports=['uvicorn.logging', 'uvicorn.loops', 'uvicorn.loops.auto', 'uvicorn.protocols', 'uvicorn.protocols.http',
                    'uvicorn.protocols.http.auto', 'uvicorn.lifespan', 'uvicorn.lifespan.on', 'win32timezone', 'pythoncom',
-                   'pywintypes', 'webview.platforms.edgechromium'],
+                   'pywintypes', 'webview.platforms.edgechromium', 'client.virtual_printer'],
     hookspath=[], hooksconfig={}, runtime_hooks=[],
     excludes=['tkinter', 'matplotlib', 'scipy', 'torch', 'cv2', 'pandas', 'IPython', 'pytest'],
     noarchive=False, optimize=0,

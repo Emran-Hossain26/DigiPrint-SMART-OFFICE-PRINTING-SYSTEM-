@@ -20,8 +20,8 @@ def get_default_host_data_dir() -> Path:
     override = os.environ.get("DIGIPRINT_HOST_DATA_DIR")
     if override:
         return Path(override)
-    program_data = os.environ.get("ProgramData") or r"C:\ProgramData"
-    return Path(program_data) / "DigiPrint-Host"
+    program_data = os.environ.get("LocalAppData") or os.environ.get("ProgramData") or r"C:\ProgramData"
+    return Path(program_data) / "DigiPrint"
 
 
 @dataclass

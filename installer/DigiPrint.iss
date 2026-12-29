@@ -7,10 +7,10 @@
 #endif
 #define AppName "DigiPrint"
 #ifndef AppVersion
-  #define AppVersion "1.0.3"
+  #define AppVersion "1.0.4"
 #endif
 #define Publisher "DigiSheba BD"
-#define SiteUrl "https://digishebabd.vercel.app/"
+#define SiteUrl "https://www.digishebabd.com/"
 #define ExeName "DigiPrint-" + Role + ".exe"
 #define SrcDir "..\dist\DigiPrint-" + Role
 
@@ -65,13 +65,18 @@ Name: "hostautostart"; Description: "Start DigiPrint Host automatically when Win
 #endif
 Name: "telemetry"; Description: "Share basic usage information with DigiSheba BD to help improve DigiPrint (recommended). Never your documents or file names; see the privacy information shown before this page."; GroupDescription: "Privacy:"
 
-#if Role == "Host"
 [Registry]
+#if Role == "Host"
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DigiPrint-Host"; ValueData: """{app}\DigiPrint-Host.exe"" --tray"; Flags: uninsdeletevalue; Tasks: hostautostart
+#else
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DigiPrint-Client-Watcher"; ValueData: """{app}\DigiPrint-Client.exe"" --watch"; Flags: uninsdeletevalue
 #endif
 
 [Dirs]
 Name: "{commonappdata}\DigiPrint"; Permissions: users-modify
+#if Role == "Host"
+Name: "{commonappdata}\DigiPrint\watch_spool"; Permissions: users-modify
+#endif
 
 [Files]
 Source: "{#SrcDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
