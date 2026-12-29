@@ -132,10 +132,21 @@ def _build_setup_server(store: ClientConfigStore) -> FastAPI:
             shortcuts = install_client_shortcuts(store.data_dir)
         except Exception as exc:
             raise HTTPException(status_code=500, detail=f"Failed to save setup: {exc}") from exc
+
+        # Register the DigiPrint virtual printer so Ctrl+P -> DigiPrint works
+        try:
+            from client.virtual_printer import register_virtual_printer
+
+            vp_ok, vp_msg = register_virtual_printer()
+        except Exception as exc:  # noqa: BLE001
+            vp_ok, vp_msg = False, str(exc)
+
         return {
             "saved": True,
             "config_path": str(config_file),
             "shortcuts": shortcuts,
+            "virtual_printer_ok": vp_ok,
+            "virtual_printer_message": vp_msg,
         }
 
     return app
@@ -236,6 +247,14 @@ background:#161b26; color:#eceff4; font-weight:600; cursor:pointer; }}
 
 def run_daily_launcher(store: ClientConfigStore, file_path_arg: str | None = None) -> int:
     """Normal-privilege daily launcher: authenticates silently, uploads file if given, opens Print UI."""
+    # Ensure the virtual printer exists (in case setup was skipped or it was deleted)
+    try:
+        from client.virtual_printer import register_virtual_printer
+
+        register_virtual_printer()
+    except Exception:
+        pass
+
     try:
         cfg = store.load()
     except Exception as exc:
@@ -335,15 +354,36 @@ def _offer_update() -> bool:
         return mandatory
 
 
+def run_spool_watcher(store: ClientConfigStore) -> int:
+    """Run background watcher for Ctrl+P -> DigiPrint (Microsoft Print to PDF spool)."""
+    from client.virtual_printer import SpoolWatcher
+
+    def _on_spool_file(path: Path) -> None:
+        # Hand the captured PDF to the standard print flow (opens preview UI)
+        run_daily_launcher(store, file_path_arg=str(path))
+
+    watcher = SpoolWatcher(_on_spool_file)
+    watcher.start()
+    try:
+        while True:
+            time.sleep(2)
+    except KeyboardInterrupt:
+        watcher.stop()
+    return 0
+
+
 def main() -> int:
     ensure_stdio_for_noconsole()
     parser = argparse.ArgumentParser(description="DigiPrint-Client")
     parser.add_argument("--setup", action="store_true", help="Open Admin Setup & Connection Test UI.")
     parser.add_argument("--no-elevate", action="store_true", help="Skip automatic UAC elevation prompt.")
+    parser.add_argument("--watch", action="store_true", help="Run background virtual printer watcher.")
     parser.add_argument("files", nargs="*", help="Optional document path dropped onto shortcut or via SendTo.")
     args = parser.parse_args()
 
     store = ClientConfigStore()
+    if args.watch:
+        return run_spool_watcher(store)
     if not args.setup:
         try:
             if _offer_update():

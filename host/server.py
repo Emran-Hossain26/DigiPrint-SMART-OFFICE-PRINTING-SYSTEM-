@@ -152,6 +152,11 @@ class HostAppContext:
         self.rate_limiter = AuthRateLimiter()
         self.reaper = TempReaper(self.config_mgr.temp_dir)
         self._enable_reaper = enable_reaper
+        # Watch folder for "Print to PDF" jobs (Ctrl+P workflow)
+        from host.print_watcher import PrintWatcher
+
+        self.watch_dir = self.config_mgr.data_dir / "watch_spool"
+        self.print_watcher = PrintWatcher(self.watch_dir, self._handle_watch_file, self.app_logger)
 
         self._state_lock = threading.RLock()
         self._sessions: dict[str, SessionRecord] = {}
@@ -159,15 +164,24 @@ class HostAppContext:
         # One-time 30-second bootstrap codes for Client Launcher -> WebView handoff
         self._bootstrap_codes: dict[str, tuple[str, float]] = {}
 
+    def _handle_watch_file(self, file_path: Path) -> None:
+        """Process file dropped into the watch folder."""
+        self.app_logger.info(f"Processing watched file: {file_path.name}")
+        # Here we could trigger a print job directly if we knew the session/client.
+        # For now, log and keep track. In the full implementation, we'll need to auth it.
+        pass
+
     def start(self) -> None:
         wipe_directory_contents(self.config_mgr.temp_dir)
         if self._enable_reaper:
             self.reaper.start()
+        self.print_watcher.start()
         self.app_logger.info("DigiPrint-Host server started")
 
     def shutdown(self) -> None:
         if self._enable_reaper:
             self.reaper.stop()
+        self.print_watcher.stop()
         with self._state_lock:
             self._jobs.clear()
         wipe_directory_contents(self.config_mgr.temp_dir)
